@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+    <title>Hello</title>
+</head>
+<body>
+    Hi!
+    <p>
+        {{myname}}
+        {{myvalue}}
+        <ul>
+            {%for item in mylist%}
+                {%if item == 3 %}
+                <li style="color:red">
+                {%else%}
+                <li>
+                {%endif%}
+                {{item}}
+                </li>
+            {%endfor%}
+        </ul>
+    </p>
+</body>
+</html>
