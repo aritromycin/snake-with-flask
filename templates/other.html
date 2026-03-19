@@ -1,0 +1,11 @@
+{%extends "base.html"%}
+
+{%block title%}
+Other
+{%endblock%}
+
+{%block content%}
+<h1>Filters</h1>
+{{test | replace("t","T")}}
+{{test | reverse_string }}
+{%endblock%}

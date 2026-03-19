@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, make_response
+from flask import Flask, render_template, request, make_response, redirect,url_for
 
 app = Flask(__name__,template_folder="templates")
 
@@ -17,6 +17,19 @@ def hello():
         return response
     elif request.method == "POST":
         return response
+    
+@app.route("/other")
+def other():
+    testtext = "Testing!"
+    return render_template("other.html",test=testtext)
+
+@app.route("/redirect")
+def redirect_endpoint():
+    return redirect(url_for("other"))
+
+@app.template_filter("reverse_string")
+def reverse_string(s):
+    return s[::-1]
 
 @app.route("/greet/<name>")
 def greet(name):
