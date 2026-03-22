@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+
+<html>
+    <head>
+        <title>Testing page showing</title>
+    </head>
+    <body>
+        <div id="login">
+            <label id="username-label">Username</label><br>
+            <input type="text" id="username"><button id="username-check" type="button">Continue</button>
+            <div id="feedback-message"></div>
+            <div id="password-box"></div>
+        </div>
+        <div id="page-2" style="display:none;">
+            Hi! This is part of Page 2!
+            <a href="#" onclick="return show('login','page-2');">Show Page 1</a>
+        </div>
+        <script>
+            username_check_url = "{{ url_for('check_username') }}"
+        </script>
+        <script src="index.js"></script>
+    </body>
+</html>
+
