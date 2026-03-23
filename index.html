@@ -9,16 +9,24 @@
             <label id="username-label">Username</label><br>
             <input type="text" id="username"><button id="username-check" type="button">Continue</button>
             <div id="feedback-message"></div>
-            <div id="password-box"></div>
+            <div id="password-box" style="display:none;">
+                <label id="password-label">Password</label><br>
+                <input type="text" id="password"><button id="login-button" type="button">Login</button>
+                <div id="feedback-message-2"></div>
+            </div>
         </div>
         <div id="page-2" style="display:none;">
             Hi! This is part of Page 2!
             <a href="#" onclick="return show('login','page-2');">Show Page 1</a>
         </div>
+        <div id="game" style="display:none;">
+            
+        </div>
         <script>
             username_check_url = "{{ url_for('check_username') }}"
+            password_check_url = "{{ url_for('password_verify') }}"
         </script>
-        <script src="index.js"></script>
+        <script src="{{ url_for('static', filename='index.js') }}"></script>
     </body>
 </html>
 
