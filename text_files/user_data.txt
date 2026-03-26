@@ -1,2 +1,2 @@
 aritromycin,12ar12ar
-pikachupotato,pika1207
+pikachupotato,pika1207mycin,hello
