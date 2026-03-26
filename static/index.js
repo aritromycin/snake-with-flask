@@ -31,7 +31,7 @@ checkbutton.addEventListener('click',(event)=>{
         }
     }) // when username is entered, checks using app.py whether or not it is present in the user_data.txt
     .then(() => {
-        document.getElementById("password-box").style.display = 'block'
+        document.getElementById("password-box").style.display = 'flex';
     });
 })
 

@@ -2,25 +2,26 @@
 
 <html>
     <head>
+        <link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
         <title>Testing page showing</title>
     </head>
     <body>
-        <div id="login">
-            <label id="username-label">Username</label><br>
-            <input type="text" id="username"><button id="username-check" type="button">Continue</button>
-            <div id="feedback-message"></div>
+        <fieldset id="login">
+            <label id="username-label" class="pt-serif-regular">Username</label><br>
+            <input type="text" id="username"><button id="username-check" type="button" class="pt-serif-regular">Continue</button>
+            <div id="feedback-message" class="pt-serif-regular"></div>
             <div id="password-box" style="display:none;">
-                <label id="password-label">Password</label><br>
-                <input type="text" id="password"><button id="login-button" type="button">Login</button>
-                <div id="feedback-message-2"></div>
+                <label id="password-label" class="pt-serif-regular">Password</label><br>
+                <input type="text" id="password"><button id="login-button" type="button"  class="pt-serif-regular">Login</button>
+                <div id="feedback-message-2" class="pt-serif-regular"></div>
             </div>
-        </div>
+        </fieldset>
         <div id="page-2" style="display:none;">
             Hi! This is part of Page 2!
             <a href="#" onclick="return show('login','page-2');">Show Page 1</a>
         </div>
         <div id="game" style="display:none;">
-            
+
         </div>
         <script>
             username_check_url = "{{ url_for('check_username') }}"
