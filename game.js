@@ -88,11 +88,13 @@ snake_head_RD.onload = ()=>{
 
 ctx.clearRect(0,0,c.width,c.height);
 for (let i=0; i <=600; i+=30) {
+    ctx.beginPath()
     ctx.moveTo(0,i)
     ctx.lineTo(600,i)
     ctx.stroke();
 }
 for (let i=0; i <=600; i+=30) {
+    ctx.beginPath()
     ctx.moveTo(i,0)
     ctx.lineTo(i,600)
     ctx.stroke();
@@ -123,11 +125,13 @@ function animate() {
         then = now - elapsed%fpsInterval;
         ctx.clearRect(0,0,c.width,c.height);
         for (let i=0; i <=600; i+=30) {
+            ctx.beginPath()
             ctx.moveTo(0,i)
             ctx.lineTo(600,i)
             ctx.stroke();
         }
         for (let i=0; i <=600; i+=30) {
+            ctx.beginPath()
             ctx.moveTo(i,0)
             ctx.lineTo(i,600)
             ctx.stroke();
@@ -213,7 +217,7 @@ let fpsInterval;
 
 
 function startanimate() {
-    fpsInterval = 500;
+    fpsInterval =200;
     then = Date.now();
     startTime = then;
     animate();
@@ -226,24 +230,24 @@ document.addEventListener('keydown',(event)=> {
                 started = true;
                 startanimate();
             }
-            if (X == -1) {
+            if (X == -1 && Y==0) {
                 change = "LU";
             }
-            else {
+            else if (X==1 && Y==0){
                 change = "RU";
             }
             X = 0;
             Y = -1;
             break;
         case 'ArrowDown':
-            if (!started) {
+            /*if (!started) {
                 started = true;
                 startanimate();
-            }
-            if (X == -1) {
+            }*/
+            if (X == -1 && Y==0) {
                 change = "LD";
             }
-            else {
+            else if (X==1 && Y==0){
                 change = "RD";
             }
             X = 0;
@@ -254,10 +258,10 @@ document.addEventListener('keydown',(event)=> {
                 started = true;
                 startanimate();
             }
-            if (Y == -1) {
+            if (X==0 && Y == -1  ) {
                 change = "UL";
             }
-            else {
+            else if (X==0 && Y==1){
                 change = "DL";
             }
             X = -1;
@@ -268,10 +272,10 @@ document.addEventListener('keydown',(event)=> {
                 started = true;
                 startanimate();
             }
-            if (Y == -1) {
+            if (Y == -1 && X==0) {
                 change = "UR";
             }
-            else {
+            else if (Y==1 && X==0) {
                 change = "DR";
             }
             X = 1;
