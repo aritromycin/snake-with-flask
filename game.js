@@ -178,7 +178,7 @@ function animate() {
                     ctx.drawImage(snake_head_RU,30*i[0],30*i[1]-10);
                     change = "";
                 }
-                if (RD_loaded && Y == -1 && X == 0 && change == "RD") {
+                if (RD_loaded && Y == 1 && X == 0 && change == "RD") {
                     ctx.drawImage(snake_head_RD,30*i[0],30*i[1]);
                     change = "";
                 }
@@ -230,6 +230,9 @@ document.addEventListener('keydown',(event)=> {
                 started = true;
                 startanimate();
             }
+            if (X == 0 && Y == 1) {
+                break;
+            }
             if (X == -1 && Y==0) {
                 change = "LU";
             }
@@ -244,6 +247,9 @@ document.addEventListener('keydown',(event)=> {
                 started = true;
                 startanimate();
             }*/
+            if (X == 0 && Y == -1) {
+                break;
+            }
             if (X == -1 && Y==0) {
                 change = "LD";
             }
@@ -258,7 +264,10 @@ document.addEventListener('keydown',(event)=> {
                 started = true;
                 startanimate();
             }
-            if (X==0 && Y == -1  ) {
+            if (X == 1 && Y == 0) {
+                break;
+            }
+            if (X==0 && Y == -1) {
                 change = "UL";
             }
             else if (X==0 && Y==1){
@@ -271,6 +280,9 @@ document.addEventListener('keydown',(event)=> {
             if (!started) {
                 started = true;
                 startanimate();
+            }
+            if (X == -1 && Y == 0) {
+                break;
             }
             if (Y == -1 && X==0) {
                 change = "UR";
