@@ -135,8 +135,8 @@ function power(name,time_left){
         ctx.fill()
         ctx.strokeStyle="black";
     }
-    this.remove=function(){
-        ctx.clearRect(this.x-14,this.y-14,28,28);
+    this.remove=function(p){
+        powersRn.splice(p,1)
     }
 }
 function powers() {
@@ -145,7 +145,6 @@ function powers() {
         let name=powerArray[Math.floor(Math.random()*5)]
         let t=powertime
         powersRn.push(new power(name,t))
-        console.log(a)
     }
 }
 
@@ -169,10 +168,6 @@ function animate() {
             ctx.moveTo(i,0)
             ctx.lineTo(i,600)
             ctx.stroke();
-        }
-        powers();
-        for(i=0;i<powersRn.length;i++){
-            powersRn[i].make()
         }
         for (i of coordlist) {
             if (coordlist.indexOf(i) == 0) {
@@ -232,18 +227,18 @@ function animate() {
             }
             
         }
+        powers();
+        for(i=0;i<powersRn.length;i++){
+            powersRn[i].make()
+        }
         for (let i = coordlist.length-1; i >= 1; i--) {
             coordlist[i] = [...coordlist[i-1]];
         }
         coordlist[0] = [coordlist[0][0]+X,coordlist[0][1]+Y];
         for(p in powersRn){
-            if(powersRn[p].X==i[0] && powersRn[p].Y==i[1]){
-                powersRn.splice(p,1);
-                setTimeout(powersRn[p].remove(),0)
-                powers()
-                for(i=0;i<powersRn.length;i++){
-                    powersRn[i].make()
-                }
+            if(powersRn[p].X==coordlist[0][0] && powersRn[p].Y==coordlist[0][1]){
+                powersRn[p].remove(p)
+                console.log(powersRn)
             }
         }
         
