@@ -113,7 +113,41 @@ for (i of coordlist) {
     
 }
 
+let powertime=10
+let powersRn=[]
 
+let powerArray=["Apple","Milkshake","Chocolate","Shawarma","Messfood"]
+let colorofpower={"Apple":"red","Milkshake":"orange","Chocolate":"brown","Shawarma":"yellow","Messfood":"grey"}
+function power(name,time_left){
+    this.name=name;
+    this.time_left=time_left;
+    this.X=Math.floor(Math.random()*19+1)
+    this.Y=Math.floor(Math.random()*19+1)
+    this.x=(this.X)*30+15
+    this.y=30*(this.Y)+15
+    console.log(this.X,this.Y)
+    this.make=function(){
+        ctx.beginPath();
+        ctx.strokeStyle=colorofpower[this.name];
+        ctx.fillStyle=colorofpower[this.name];
+        ctx.arc(this.x,this.y,15,0,2*Math.PI);
+        ctx.stroke();
+        ctx.fill()
+        ctx.strokeStyle="black";
+    }
+    this.remove=function(){
+        ctx.clearRect(this.x-14,this.y-14,28,28);
+    }
+}
+function powers() {
+    a=powersRn.length
+    for(i=0;i<3-a;i++){
+        let name=powerArray[Math.floor(Math.random()*5)]
+        let t=powertime
+        powersRn.push(new power(name,t))
+        console.log(a)
+    }
+}
 
 function animate() {
     
@@ -135,6 +169,10 @@ function animate() {
             ctx.moveTo(i,0)
             ctx.lineTo(i,600)
             ctx.stroke();
+        }
+        powers();
+        for(i=0;i<powersRn.length;i++){
+            powersRn[i].make()
         }
         for (i of coordlist) {
             if (coordlist.indexOf(i) == 0) {
@@ -198,6 +236,16 @@ function animate() {
             coordlist[i] = [...coordlist[i-1]];
         }
         coordlist[0] = [coordlist[0][0]+X,coordlist[0][1]+Y];
+        for(p in powersRn){
+            if(powersRn[p].X==i[0] && powersRn[p].Y==i[1]){
+                powersRn.splice(p,1);
+                setTimeout(powersRn[p].remove(),0)
+                powers()
+                for(i=0;i<powersRn.length;i++){
+                    powersRn[i].make()
+                }
+            }
+        }
         
         for (let i = coordlist.length-1; i >= 1; i--) {
             console.log(coordlist[i]);
