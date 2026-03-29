@@ -3,34 +3,55 @@ let ctx = c.getContext("2d");
 
 
 let snake_head_down = new Image();
-snake_head_down.src = "snake-head-down.png";
+snake_head_down.src = "static/snake-head-down.png";
 let snake_head_left = new Image();
-snake_head_left.src = "snake-head-left.png";
+snake_head_left.src = "static/snake-head-left.png";
 let snake_head_right = new Image();
-snake_head_right.src = "snake-head-right.png";
+snake_head_right.src = "static/snake-head-right.png";
 let snake_head_up = new Image();
-snake_head_up.src = "snake-head-up.png";
+snake_head_up.src = "static/snake-head-up.png";
 let snake_head_UL = new Image();
-snake_head_UL.src = "snake-head-UL.png";
+snake_head_UL.src = "static/snake-head-UL.png";
 let snake_head_UR = new Image();
-snake_head_UR.src = "snake-head-UR.png";
+snake_head_UR.src = "static/snake-head-UR.png";
 let snake_head_DL = new Image();
-snake_head_DL.src = "snake-head-DL.png";
+snake_head_DL.src = "static/snake-head-DL.png";
 let snake_head_DR = new Image();
-snake_head_DR.src = "snake-head-DR.png";
+snake_head_DR.src = "static/snake-head-DR.png";
 let snake_head_LU = new Image();
-snake_head_LU.src = "snake-head-LU.png";
+snake_head_LU.src = "static/snake-head-LU.png";
 let snake_head_LD = new Image();
-snake_head_LD.src = "snake-head-LD.png";
+snake_head_LD.src = "static/snake-head-LD.png";
 let snake_head_RU = new Image();
-snake_head_RU.src = "snake-head-RU.png";
+snake_head_RU.src = "static/snake-head-RU.png";
 let snake_head_RD = new Image();
-snake_head_RD.src = "snake-head-RD.png";
+snake_head_RD.src = "static/snake-head-RD.png";
+let corner_UL_RD = new Image();
+corner_UL_RD.src = "static/corner-UL-RD.png";
+let corner_UR_LD = new Image();
+corner_UR_LD.src = "static/corner-UR-LD.png";
+let corner_DL_RU = new Image();
+corner_DL_RU.src = "static/corner-DL-RU.png";
+let corner_DR_LU = new Image();
+corner_DR_LU.src = "static/corner-DR-LU.png";
+let body_hor = new Image();
+body_hor.src = "static/body-hor.png";
+let body_ver = new Image();
+body_ver.src = "static/body-ver.png";
+let tail_down = new Image();
+tail_down.src = "static/tail-down.png";
+let tail_left = new Image();
+tail_left.src = "static/tail-left.png";
+let tail_right = new Image();
+tail_right.src = "static/tail-right.png";
+let tail_up = new Image();
+tail_up.src = "static/tail-up.png";
 
 
-let coordlist=[[10,10],[10,11]]
+
+let coordlist=[[10,10],[10,11],[10,12]]
 let X = 0;
-let Y = 0;
+let Y = -1;
 let change = "";
 
 let down_loaded = false;
@@ -45,6 +66,18 @@ let LU_loaded = false;
 let LD_loaded = false;
 let RU_loaded = false;
 let RD_loaded = false;
+let corner_UL_RD_loaded = false;
+let corner_UR_LD_loaded = false;
+let corner_DL_RU_loaded = false;
+let corner_DR_LU_loaded = false;
+let hor_loaded = false;
+let ver_loaded = false;
+let tail_down_loaded = false;
+let tail_left_loaded = false;
+let tail_right_loaded = false;
+let tail_up_loaded = false;
+
+
 
 
 snake_head_down.onload = ()=>{
@@ -83,6 +116,38 @@ snake_head_RU.onload = ()=>{
 snake_head_RD.onload = ()=>{
     RD_loaded = true;
 }
+corner_UL_RD.onload = ()=>{
+    corner_UL_RD_loaded = true;
+}
+corner_UR_LD.onload = ()=>{
+    corner_UR_LD_loaded = true;
+}
+corner_DL_RU.onload = ()=>{
+    corner_DL_RU_loaded = true;
+}
+corner_DR_LU.onload = ()=>{
+    corner_DR_LU_loaded = true;
+}
+body_hor.onload = ()=>{
+    hor_loaded = true;
+}
+body_ver.onload = ()=>{
+    ver_loaded = true;
+}
+tail_down.onload = ()=>{
+    tail_down_loaded = true;
+}
+tail_left.onload = ()=>{
+    tail_left_loaded = true;
+}
+tail_right.onload = ()=>{
+    tail_right_loaded = true;
+}
+tail_up.onload = ()=>{
+    tail_up_loaded = true;
+}
+
+
 
 
 
@@ -100,6 +165,9 @@ for (let i=0; i <=600; i+=30) {
     ctx.stroke();
 }
 for (i of coordlist) {
+    if (up_loaded) {
+        console.log("Gay");
+    }
     if (coordlist.indexOf(i) == 0 && up_loaded) {
         ctx.drawImage(snake_head_up,30*i[0],30*i[1]);
     }
@@ -181,16 +249,57 @@ function animate() {
                 if (RD_loaded && Y == 1 && X == 0 && change == "RD") {
                     ctx.drawImage(snake_head_RD,30*i[0],30*i[1]);
                     change = "";
+                }   
+            }
+            else if (coordlist.indexOf(i) < coordlist.length-1){
+                if (ver_loaded && i[0] == coordlist[coordlist.indexOf(i)-1][0] && i[0] == coordlist[coordlist.indexOf(i)+1][0]) {
+                    ctx.drawImage(body_ver,30*i[0],30*i[1]);
                 }
-
-                
+                else if (hor_loaded && i[1] == coordlist[coordlist.indexOf(i)-1][1] && i[1] == coordlist[coordlist.indexOf(i)+1][1]) {
+                    ctx.drawImage(body_hor,30*i[0],30*i[1]);
+                }
+                else if (i[1] == coordlist[coordlist.indexOf(i)-1][1] && i[0] == coordlist[coordlist.indexOf(i)+1][0]) {
+                    if (corner_UR_LD_loaded && i[0] < coordlist[coordlist.indexOf(i)-1][0] && i[1] < coordlist[coordlist.indexOf(i)+1][1]) {
+                        ctx.drawImage(corner_UR_LD,30*i[0],30*i[1]);
+                    }
+                    else if (corner_DR_LU_loaded && i[0] < coordlist[coordlist.indexOf(i)-1][0] && i[1] > coordlist[coordlist.indexOf(i)+1][1]) {
+                        ctx.drawImage(corner_DR_LU,30*i[0],30*i[1]);
+                    }
+                    else if (corner_UL_RD_loaded && i[0] > coordlist[coordlist.indexOf(i)-1][0] && i[1] < coordlist[coordlist.indexOf(i)+1][1]) {
+                        ctx.drawImage(corner_UL_RD,30*i[0],30*i[1]);
+                    }
+                    else if (corner_DL_RU_loaded && i[0] > coordlist[coordlist.indexOf(i)-1][0] && i[1] > coordlist[coordlist.indexOf(i)+1][1]) {
+                        ctx.drawImage(corner_DL_RU,30*i[0],30*i[1]);
+                    }
+                }
+                else if (corner_UR_LD_loaded && i[0] == coordlist[coordlist.indexOf(i)-1][0] && i[1] == coordlist[coordlist.indexOf(i)+1][1]) {
+                    if (i[1] < coordlist[coordlist.indexOf(i)-1][1] && i[0] < coordlist[coordlist.indexOf(i)+1][0]) {
+                        ctx.drawImage(corner_UR_LD,30*i[0],30*i[1]);
+                    }
+                    else if (corner_DR_LU_loaded && i[1] > coordlist[coordlist.indexOf(i)-1][1] && i[0] < coordlist[coordlist.indexOf(i)+1][0]) {
+                        ctx.drawImage(corner_DR_LU,30*i[0],30*i[1]);
+                    }
+                    else if (corner_UL_RD_loaded && i[1] < coordlist[coordlist.indexOf(i)-1][1] && i[0] > coordlist[coordlist.indexOf(i)+1][0]) {
+                        ctx.drawImage(corner_UL_RD,30*i[0],30*i[1]);
+                    }
+                    else if (corner_DL_RU_loaded && i[1] > coordlist[coordlist.indexOf(i)-1][1] && i[0] > coordlist[coordlist.indexOf(i)+1][0]) {
+                        ctx.drawImage(corner_DL_RU,30*i[0],30*i[1]);
+                    }
+                }
             }
             else {
-                my_x = 30*i[0] + 15;
-                my_y = 30*i[1] + 15;
-                ctx.beginPath();
-                ctx.arc(my_x, my_y, 15, 0, 2 * Math.PI);
-                ctx.stroke();
+                if (tail_down_loaded && i[1] < coordlist[coordlist.indexOf(i)-1][1]) {
+                    ctx.drawImage(tail_down,30*i[0],30*i[1]);
+                }
+                if (tail_up_loaded && i[1] > coordlist[coordlist.indexOf(i)-1][1]) {
+                    ctx.drawImage(tail_up,30*i[0],30*i[1]);
+                }
+                if (tail_left_loaded && i[0] > coordlist[coordlist.indexOf(i)-1][0]) {
+                    ctx.drawImage(tail_left,30*i[0],30*i[1]);
+                }
+                if (tail_right_loaded && i[0] < coordlist[coordlist.indexOf(i)-1][0]) {
+                    ctx.drawImage(tail_right,30*i[0],30*i[1]);
+                }
             }
             
         }
@@ -198,10 +307,6 @@ function animate() {
             coordlist[i] = [...coordlist[i-1]];
         }
         coordlist[0] = [coordlist[0][0]+X,coordlist[0][1]+Y];
-        
-        for (let i = coordlist.length-1; i >= 1; i--) {
-            console.log(coordlist[i]);
-        }
     }
     
     
