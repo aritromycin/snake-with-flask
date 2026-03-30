@@ -166,7 +166,7 @@ for (let i=0; i <=600; i+=30) {
 }
 for (i of coordlist) {
     if (up_loaded) {
-        console.log("Gay");
+        //console.log("Gay");
     }
     if (coordlist.indexOf(i) == 0 && up_loaded) {
         ctx.drawImage(snake_head_up,30*i[0],30*i[1]);
@@ -180,8 +180,12 @@ for (i of coordlist) {
     }
     
 }
-
-let powertime=10
+let timeimmunemax=20
+let timeforchoc=25
+let timeimmune=50
+let tailcoord
+let poweruptime=200
+let powerdowntime=100
 let powersRn=[]
 
 let powerArray=["Apple","Milkshake","Chocolate","Shawarma","Messfood"]
@@ -189,11 +193,13 @@ let colorofpower={"Apple":"red","Milkshake":"orange","Chocolate":"brown","Shawar
 function power(name,time_left){
     this.name=name;
     this.time_left=time_left;
-    this.X=Math.floor(Math.random()*19+1)
-    this.Y=Math.floor(Math.random()*19+1)
+    do{
+        this.X=Math.floor(Math.random()*20)
+        this.Y=Math.floor(Math.random()*20)
+    }while(coordlist.some(seg => this.X==seg[0] && this.Y==seg[1]))
     this.x=(this.X)*30+15
     this.y=30*(this.Y)+15
-    console.log(this.X,this.Y)
+    //console.log(this.X,this.Y)
     this.make=function(){
         ctx.beginPath();
         ctx.strokeStyle=colorofpower[this.name];
@@ -206,23 +212,53 @@ function power(name,time_left){
     this.remove=function(p){
         powersRn.splice(p,1)
     }
+    this.apply=function(){
+        if(this.name=="Apple"){
+            coordlist.push([tailcoord[0],tailcoord[1]])
+        }
+        else if(this.name=="Milkshake"){
+            coordlist.push([tailcoord[0],tailcoord[1]])
+            coordlist.push([tailcoord[0]-X,tailcoord[1]-Y])
+        }
+        else if(this.name=="Chocolate"){
+            if(timeforchoc>10){
+                fpsInterval=fpsInterval/1.5
+            }
+            timeforchoc=10
+        }
+        else if(this.name=="Shawarma"){
+            timeimmune=timeimmunemax
+        }
+        else if(this.name=="Messfood"){
+            if(coordlist.length>3 && timeimmune==50){
+                coordlist.pop()
+            }
+        }
+    }
 }
 function powers() {
     a=powersRn.length
     for(i=0;i<3-a;i++){
         let name=powerArray[Math.floor(Math.random()*5)]
-        let t=powertime
+        let t
+        if(name!="Messfood"){
+            t=poweruptime
+        }
+        else{
+            t=powerdowntime
+        }
         powersRn.push(new power(name,t))
     }
 }
 
 function animate() {
     
-    window.requestAnimationFrame(animate);
+    alpha=window.requestAnimationFrame(animate);
 
     now = Date.now();
     elapsed = now - then;
     if (elapsed > fpsInterval) {
+        //console.log(timeimmune)
         then = now - elapsed%fpsInterval;
         ctx.clearRect(0,0,c.width,c.height);
         for (let i=0; i <=600; i+=30) {
@@ -339,25 +375,74 @@ function animate() {
         powers();
         for(i=0;i<powersRn.length;i++){
             powersRn[i].make()
+            powersRn[i].time_left--
+            //console.log(powersRn[i].time_left)
         }
-        powers();
-        for(i=0;i<powersRn.length;i++){
-            powersRn[i].make()
+        if(timeimmune<=timeimmunemax && timeimmune>0){
+            timeimmune--
         }
+        else if(timeimmune==0){
+            timeimmune=50
+        }
+        if(timeforchoc<=10 && timeforchoc>0){
+            timeforchoc--
+        }
+        else if(timeforchoc==0){
+            timeforchoc=25
+            fpsInterval=fpsInterval*1.5
+        }
+        tailcoord=coordlist[coordlist.length-1]
         for (let i = coordlist.length-1; i >= 1; i--) {
             coordlist[i] = [...coordlist[i-1]];
         }
         coordlist[0] = [coordlist[0][0]+X,coordlist[0][1]+Y];
-        for(p in powersRn){
-            if(powersRn[p].X==coordlist[0][0] && powersRn[p].Y==coordlist[0][1]){
-                powersRn[p].remove(p)
-                console.log(powersRn)
+        head=coordlist[0]
+        a=coordlist.slice(1).some(x => x[0]==head[0] && x[1]==head[1])
+        if(a){
+            //console.log("aaa")
+            cancelAnimationFrame(alpha)}
+        if(head[0]<0||head[0]>=20||head[1]<0||head[1]>=20){
+            if(timeimmune==50){
+                //console.log("aaa")
+                cancelAnimationFrame(alpha)
+            }
+            else{
+                if(Y==0){
+                    if(coordlist[0][0]==20){
+                        coordlist[0][0]=0
+                    }
+                    else if(coordlist[0][0]==-1){
+                        coordlist[0][0]=19
+                    }
+                    //console.log("aaaa")
+                }
+                else if(X==0){
+                    if(coordlist[0][1]==20){
+                        coordlist[0][1]=0
+                    }
+                    else if(coordlist[0][1]==-1){
+                        coordlist[0][1]=19
+                    }
+                }
             }
         }
+        for(let p=powersRn.length-1;p>=0;p--){
+            if(powersRn[p].X==coordlist[0][0] && powersRn[p].Y==coordlist[0][1]){
+                powersRn[p].apply()
+                //console.log('aaaa')
+                powersRn[p].remove(p)
+                //console.log(powersRn)
+                continue
+            }
+            if(powersRn[p].time_left==0){
+                powersRn[p].remove(p)
+            }
+    }
         
-        for (let i = coordlist.length-1; i >= 1; i--) {
+        
+        /*for (let i = coordlist.length-1; i >= 1; i--) {
             console.log(coordlist[i]);
-        }
+        }*/
     }
     
     
@@ -373,7 +458,7 @@ let fpsInterval;
 
 
 function startanimate() {
-    fpsInterval =200;
+    fpsInterval =100;
     then = Date.now();
     startTime = then;
     animate();
