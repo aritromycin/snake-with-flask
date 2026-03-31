@@ -467,6 +467,9 @@ function startanimate() {
 document.addEventListener('keydown',(event)=> {
     switch(event.key) {
         case 'ArrowUp':
+            if (document.getElementById('game').style.display == 'none') {
+                break;
+            }
             if (!started) {
                 started = true;
                 startanimate();
@@ -488,6 +491,9 @@ document.addEventListener('keydown',(event)=> {
                 started = true;
                 startanimate();
             }*/
+            if (document.getElementById('game').style.display == 'none') {
+                break;
+            }
             if (X == 0 && Y == -1) {
                 break;
             }
@@ -501,6 +507,9 @@ document.addEventListener('keydown',(event)=> {
             Y = 1;
             break;
         case 'ArrowLeft':
+            if (document.getElementById('game').style.display == 'none') {
+                break;
+            }
             if (!started) {
                 started = true;
                 startanimate();
@@ -518,6 +527,9 @@ document.addEventListener('keydown',(event)=> {
             Y = 0;
             break;
         case 'ArrowRight':
+            if (document.getElementById('game').style.display == 'none') {
+                break;
+            }
             if (!started) {
                 started = true;
                 startanimate();
