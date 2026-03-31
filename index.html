@@ -1,12 +1,17 @@
-<<<<<<< HEAD
+
 <!DOCTYPE html>
 
 <html>
+
     <head>
+
         <link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
         <title>Testing page showing</title>
+
     </head>
+
     <body>
+
         <fieldset id="login">
             <label id="username-label" class="pt-serif-regular">Username</label><br>
             <input type="text" id="username"><button id="username-check" type="button" class="pt-serif-regular">Continue</button>
@@ -17,11 +22,17 @@
                 <div id="feedback-message-2" class="pt-serif-regular"></div>
             </div>
         </fieldset>
+
         <div id="page-2" style="display:none;">
             Hi! This is part of Page 2!
             <a href="#" onclick="return show('login','page-2');">Show Page 1</a>
         </div>
+
         <div id="game" style="display:none;">
+        <canvas id="game-canvas" width="600" height="600">
+
+        </canvas>
+        <script src="{{ url_for('static', filename='game.js') }}"></script>
 
         </div>
         <script>
@@ -32,16 +43,4 @@
     </body>
 </html>
 
-=======
-<html>
-    <head>
-        <title>DA GAME</title>
-    </head>
-    <body>
-        <canvas id="game-canvas" width="600" height="600">
 
-        </canvas>
-        <script src="game.js"></script>
-    </body>
-</html>
->>>>>>> powers
