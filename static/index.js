@@ -49,7 +49,7 @@ loginbutton.addEventListener('click',(event)=>{
     fetch(`${password_check_url}`,{
         method:"POST",
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({username: username, password: `${password}\n`})
+        body:JSON.stringify({username: username, password: password})
     }) // sending POST request to the username checking URL (without reloading the page)
     .then(response => response.json())
     .then(data => {
