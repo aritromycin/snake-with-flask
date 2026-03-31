@@ -35,7 +35,7 @@ def password_verify():
                 return jsonify(data_return)
     data_return = {"status":"new_account"}
     with open("text_files/user_data.txt","a") as f:
-        f.write(username+","+password)
+        f.write(username+","+password+"\n")
     return jsonify(data_return)
         
                 
