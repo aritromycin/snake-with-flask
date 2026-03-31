@@ -466,6 +466,7 @@ function startanimate() {
 
 document.addEventListener('keydown',(event)=> {
     switch(event.key) {
+        case 'w':
         case 'ArrowUp':
             if (document.getElementById('game').style.display == 'none') {
                 break;
@@ -486,6 +487,7 @@ document.addEventListener('keydown',(event)=> {
             X = 0;
             Y = -1;
             break;
+        case 's':
         case 'ArrowDown':
             /*if (!started) {
                 started = true;
@@ -506,6 +508,7 @@ document.addEventListener('keydown',(event)=> {
             X = 0;
             Y = 1;
             break;
+        case 'a':
         case 'ArrowLeft':
             if (document.getElementById('game').style.display == 'none') {
                 break;
@@ -526,6 +529,7 @@ document.addEventListener('keydown',(event)=> {
             X = -1;
             Y = 0;
             break;
+        case 'd':
         case 'ArrowRight':
             if (document.getElementById('game').style.display == 'none') {
                 break;
