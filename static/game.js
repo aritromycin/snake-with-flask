@@ -468,7 +468,7 @@ document.addEventListener('keydown',(event)=> {
     switch(event.key) {
         case 'w':
         case 'ArrowUp':
-            if (document.getElementById('game').style.display == 'none') {
+            if (document.getElementById('game').style.display == 'none' || document.getElementById('rules-modal').style.display == 'block') {
                 break;
             }
             if (!started) {
@@ -493,7 +493,7 @@ document.addEventListener('keydown',(event)=> {
                 started = true;
                 startanimate();
             }*/
-            if (document.getElementById('game').style.display == 'none') {
+            if (document.getElementById('game').style.display == 'none' || document.getElementById('rules-modal').style.display == 'block') {
                 break;
             }
             if (X == 0 && Y == -1) {
@@ -510,7 +510,7 @@ document.addEventListener('keydown',(event)=> {
             break;
         case 'a':
         case 'ArrowLeft':
-            if (document.getElementById('game').style.display == 'none') {
+            if (document.getElementById('game').style.display == 'none' || document.getElementById('rules-modal').style.display == 'block') {
                 break;
             }
             if (!started) {
@@ -531,7 +531,7 @@ document.addEventListener('keydown',(event)=> {
             break;
         case 'd':
         case 'ArrowRight':
-            if (document.getElementById('game').style.display == 'none') {
+            if (document.getElementById('game').style.display == 'none' || document.getElementById('rules-modal').style.display == 'block') {
                 break;
             }
             if (!started) {

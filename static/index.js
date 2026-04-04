@@ -55,10 +55,12 @@ loginbutton.addEventListener('click',(event)=>{
     .then(data => {
         if (data.status == "login_successful") {
             feedback2.innerHTML = `<p style='color:green;'>Login successful! Redirecting to game.</p>`;
+            setTimeout(show,500,"rules-modal","login");
             setTimeout(show,1000,"game","login");
         }
         else if (data.status == "new_account") {
             feedback2.innerHTML = `<p style='color:green;'>Account creation successful! Redirecting to game.</p>`;
+            setTimeout(show,500,"rules-modal","login");
             setTimeout(show,1000,"game","login");
         }
         else {
@@ -68,3 +70,8 @@ loginbutton.addEventListener('click',(event)=>{
     }); // when username is entered, checks using app.py whether or not it is present in the user_data.txt
 })
 
+let startbutton = document.getElementById("start-game");
+
+startbutton.addEventListener('click',(event)=>{
+    document.getElementById('rules-modal').style.display = 'none';
+})
