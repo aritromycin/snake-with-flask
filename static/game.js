@@ -357,7 +357,7 @@ function animate() {
                 }
             }
             else {
-                if (tail_down_loaded && i[1] < coordlist[coordlist.indexOf(i)-1][1]) {
+                if (tail_down_loaded && ((i[1] < coordlist[coordlist.indexOf(i)-1][1] && !(i[1] == 0 && coordlist[coordlist.indexOf(i)-1][1] == 19) || (i[1]==19 && coordlist[coordlist.indexOf(i)-1][1] == 0)))) {
                     ctx.drawImage(tail_down,30*i[0],30*i[1]);
                 }
                 if (tail_up_loaded && i[1] > coordlist[coordlist.indexOf(i)-1][1]) {
