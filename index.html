@@ -14,11 +14,11 @@
 
         <fieldset id="login">
             <label id="username-label" class="mytext">Username</label><br>
-            <input type="text" id="username"><button id="username-check" type="button" class="mytext">Continue</button>
+            <input type="text" id="username" autocomplete="on"><button id="username-check" type="button" class="mytext">Continue</button>
             <div id="feedback-message" class="mytext"></div>
             <div id="password-box" style="display:none;">
                 <label id="password-label" class="mytext">Password</label><br>
-                <input type="password" id="password"><button id="login-button" type="button"  class="mytext">Login</button>
+                <input type="password" id="password" autocomplete="off"><button id="login-button" type="button"  class="mytext">Login</button>
                 <div id="feedback-message-2" class="mytext"></div>
             </div>
         </fieldset>
@@ -39,8 +39,12 @@
         <canvas id="game-canvas" width="600" height="600">
 
         </canvas>
+        <button id="restart-game" style="display:none">Restart</button>
         <script src="{{ url_for('static', filename='game.js') }}"></script>
 
+        </div>
+        <div id="score" style="display:none;">
+        
         </div>
         <script>
             username_check_url = "{{ url_for('check_username') }}"
