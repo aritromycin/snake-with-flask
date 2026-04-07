@@ -66,7 +66,11 @@ let coordlist=[...defcoordlist]
 let defX=0,defY=-1,defchange="";
 let X = defX;
 let Y = defY;
+let nextX = X;
+let nextY = Y;
 let change = defchange;
+let movemade = 0;
+let moves = []
 
 let down_loaded = false;
 let left_loaded = false;
@@ -348,124 +352,122 @@ function animate() {
 
     now = Date.now();
     elapsed = now - then;
-    if (elapsed > fpsInterval) {
-        totaltime++;
-        then = now - elapsed%fpsInterval;
-        ctx.clearRect(0,0,c.width,c.height);
-        for (let i=0; i <=600; i+=30) {
-            ctx.beginPath()
-            ctx.moveTo(0,i)
-            ctx.lineTo(600,i)
-            ctx.stroke();
-        }
-        for (let i=0; i <=600; i+=30) {
-            ctx.beginPath()
-            ctx.moveTo(i,0)
-            ctx.lineTo(i,600)
-            ctx.stroke();
-        }
-        for (i of coordlist) {
-            if (coordlist.indexOf(i) == 0) {
-                if (up_loaded && Y == -1 && X == 0 && change == "") {
+    ctx.clearRect(0,0,c.width,c.height);
+    for (let i=0; i <=600; i+=30) {
+        ctx.beginPath()
+        ctx.moveTo(0,i)
+        ctx.lineTo(600,i)
+        ctx.stroke();
+    }
+    for (let i=0; i <=600; i+=30) {
+        ctx.beginPath()
+        ctx.moveTo(i,0)
+        ctx.lineTo(i,600)
+        ctx.stroke();
+    }
+    for (i of coordlist) {
+        if (coordlist.indexOf(i) == 0) {
+            if (change == "UL") {
+                ctx.drawImage(snake_head_UL,30*i[0]-10,30*i[1]);
+            }
+            else if (change == "UR") {
+                ctx.drawImage(snake_head_UR,30*i[0],30*i[1]);
+            }
+            else if (change == "DL") {
+                ctx.drawImage(snake_head_DL,30*i[0]-10,30*i[1]);
+            }
+            else if (change == "DR") {
+                ctx.drawImage(snake_head_DR,30*i[0],30*i[1]);
+            }
+            else if (change == "LU") {
+                ctx.drawImage(snake_head_LU,30*i[0],30*i[1]-10);
+            }
+            else if (change == "LD") {
+                ctx.drawImage(snake_head_LD,30*i[0],30*i[1]);
+            }
+            else if (change == "RU") {
+                ctx.drawImage(snake_head_RU,30*i[0],30*i[1]-10);
+            }
+            else if (change == "RD") {
+                ctx.drawImage(snake_head_RD,30*i[0],30*i[1]);
+            } 
+            else {
+                if (up_loaded && Y == -1 && X == 0) {
                     ctx.drawImage(snake_head_up,30*i[0],30*i[1]);
                 }
-                if (down_loaded && Y == 1 && X == 0 && change == "") {
+                if (down_loaded && Y == 1 && X == 0) {
                     ctx.drawImage(snake_head_down,30*i[0],30*i[1]);
                 }
-                if (left_loaded && Y == 0 && X == -1 && change == "") {
+                if (left_loaded && Y == 0 && X == -1) {
                     ctx.drawImage(snake_head_left,30*i[0],30*i[1]);
                 }
-                if (right_loaded && Y == 0 && X == 1 && change == "") {
+                if (right_loaded && Y == 0 && X == 1) {
                     ctx.drawImage(snake_head_right,30*i[0],30*i[1]);
-                }
-                if (UL_loaded && Y == 0 && X == -1 && change == "UL") {
-                    ctx.drawImage(snake_head_UL,30*i[0]-10,30*i[1]);
-                    change = "";
-                }
-                if (UR_loaded && Y == 0 && X == 1 && change == "UR") {
-                    ctx.drawImage(snake_head_UR,30*i[0],30*i[1]);
-                    change = "";
-                }
-                if (DL_loaded && Y == 0 && X == -1 && change == "DL") {
-                    ctx.drawImage(snake_head_DL,30*i[0]-10,30*i[1]);
-                    change = "";
-                }
-                if (DR_loaded && Y == 0 && X == 1 && change == "DR") {
-                    ctx.drawImage(snake_head_DR,30*i[0],30*i[1]);
-                    change = "";
-                }
-                if (LU_loaded && Y == -1 && X == 0 && change == "LU") {
-                    ctx.drawImage(snake_head_LU,30*i[0],30*i[1]-10);
-                    change = "";
-                }
-                if (LD_loaded && Y == 1 && X == 0 && change == "LD") {
-                    ctx.drawImage(snake_head_LD,30*i[0],30*i[1]);
-                    change = "";
-                }
-                if (RU_loaded && Y == -1 && X == 0 && change == "RU") {
-                    ctx.drawImage(snake_head_RU,30*i[0],30*i[1]-10);
-                    change = "";
-                }
-                if (RD_loaded && Y == 1 && X == 0 && change == "RD") {
-                    ctx.drawImage(snake_head_RD,30*i[0],30*i[1]);
-                    change = "";
-                }   
-            }
-            else if (coordlist.indexOf(i) < coordlist.length-1){
-                if (ver_loaded && i[0] == coordlist[coordlist.indexOf(i)-1][0] && i[0] == coordlist[coordlist.indexOf(i)+1][0]) {
-                    ctx.drawImage(body_ver,30*i[0],30*i[1]);
-                }
-                else if (hor_loaded && i[1] == coordlist[coordlist.indexOf(i)-1][1] && i[1] == coordlist[coordlist.indexOf(i)+1][1]) {
-                    ctx.drawImage(body_hor,30*i[0],30*i[1]);
-                }
-                else if (i[1] == coordlist[coordlist.indexOf(i)-1][1] && i[0] == coordlist[coordlist.indexOf(i)+1][0]) {
-                    if (corner_UR_LD_loaded && i[0] < coordlist[coordlist.indexOf(i)-1][0] && i[1] < coordlist[coordlist.indexOf(i)+1][1]) {
-                        ctx.drawImage(corner_UR_LD,30*i[0],30*i[1]);
-                    }
-                    else if (corner_DR_LU_loaded && i[0] < coordlist[coordlist.indexOf(i)-1][0] && i[1] > coordlist[coordlist.indexOf(i)+1][1]) {
-                        ctx.drawImage(corner_DR_LU,30*i[0],30*i[1]);
-                    }
-                    else if (corner_UL_RD_loaded && i[0] > coordlist[coordlist.indexOf(i)-1][0] && i[1] < coordlist[coordlist.indexOf(i)+1][1]) {
-                        ctx.drawImage(corner_UL_RD,30*i[0],30*i[1]);
-                    }
-                    else if (corner_DL_RU_loaded && i[0] > coordlist[coordlist.indexOf(i)-1][0] && i[1] > coordlist[coordlist.indexOf(i)+1][1]) {
-                        ctx.drawImage(corner_DL_RU,30*i[0],30*i[1]);
-                    }
-                }
-                else if (corner_UR_LD_loaded && i[0] == coordlist[coordlist.indexOf(i)-1][0] && i[1] == coordlist[coordlist.indexOf(i)+1][1]) {
-                    if (i[1] < coordlist[coordlist.indexOf(i)-1][1] && i[0] < coordlist[coordlist.indexOf(i)+1][0]) {
-                        ctx.drawImage(corner_UR_LD,30*i[0],30*i[1]);
-                    }
-                    else if (corner_DR_LU_loaded && i[1] > coordlist[coordlist.indexOf(i)-1][1] && i[0] < coordlist[coordlist.indexOf(i)+1][0]) {
-                        ctx.drawImage(corner_DR_LU,30*i[0],30*i[1]);
-                    }
-                    else if (corner_UL_RD_loaded && i[1] < coordlist[coordlist.indexOf(i)-1][1] && i[0] > coordlist[coordlist.indexOf(i)+1][0]) {
-                        ctx.drawImage(corner_UL_RD,30*i[0],30*i[1]);
-                    }
-                    else if (corner_DL_RU_loaded && i[1] > coordlist[coordlist.indexOf(i)-1][1] && i[0] > coordlist[coordlist.indexOf(i)+1][0]) {
-                        ctx.drawImage(corner_DL_RU,30*i[0],30*i[1]);
-                    }
-                }
-            }
-            else {
-                if (tail_down_loaded && ((i[1] < coordlist[coordlist.indexOf(i)-1][1] && !(i[1] == 0 && coordlist[coordlist.indexOf(i)-1][1] == 19) || (i[1]==19 && coordlist[coordlist.indexOf(i)-1][1] == 0)))) {
-                    ctx.drawImage(tail_down,30*i[0],30*i[1]);
-                }
-                if (tail_up_loaded && i[1] > coordlist[coordlist.indexOf(i)-1][1]) {
-                    ctx.drawImage(tail_up,30*i[0],30*i[1]);
-                }
-                if (tail_left_loaded && i[0] > coordlist[coordlist.indexOf(i)-1][0]) {
-                    ctx.drawImage(tail_left,30*i[0],30*i[1]);
-                }
-                if (tail_right_loaded && i[0] < coordlist[coordlist.indexOf(i)-1][0]) {
-                    ctx.drawImage(tail_right,30*i[0],30*i[1]);
-                }
+                }  
             }
             
+        }
+        else if (coordlist.indexOf(i) < coordlist.length-1){
+            if (ver_loaded && i[0] == coordlist[coordlist.indexOf(i)-1][0] && i[0] == coordlist[coordlist.indexOf(i)+1][0]) {
+                ctx.drawImage(body_ver,30*i[0],30*i[1]);
+            }
+            else if (hor_loaded && i[1] == coordlist[coordlist.indexOf(i)-1][1] && i[1] == coordlist[coordlist.indexOf(i)+1][1]) {
+                ctx.drawImage(body_hor,30*i[0],30*i[1]);
+            }
+            else if (i[1] == coordlist[coordlist.indexOf(i)-1][1] && i[0] == coordlist[coordlist.indexOf(i)+1][0]) {
+                if (corner_UR_LD_loaded && i[0] < coordlist[coordlist.indexOf(i)-1][0] && i[1] < coordlist[coordlist.indexOf(i)+1][1]) {
+                    ctx.drawImage(corner_UR_LD,30*i[0],30*i[1]);
+                }
+                else if (corner_DR_LU_loaded && i[0] < coordlist[coordlist.indexOf(i)-1][0] && i[1] > coordlist[coordlist.indexOf(i)+1][1]) {
+                    ctx.drawImage(corner_DR_LU,30*i[0],30*i[1]);
+                }
+                else if (corner_UL_RD_loaded && i[0] > coordlist[coordlist.indexOf(i)-1][0] && i[1] < coordlist[coordlist.indexOf(i)+1][1]) {
+                    ctx.drawImage(corner_UL_RD,30*i[0],30*i[1]);
+                }
+                else if (corner_DL_RU_loaded && i[0] > coordlist[coordlist.indexOf(i)-1][0] && i[1] > coordlist[coordlist.indexOf(i)+1][1]) {
+                    ctx.drawImage(corner_DL_RU,30*i[0],30*i[1]);
+                }
+            }
+            else if (corner_UR_LD_loaded && i[0] == coordlist[coordlist.indexOf(i)-1][0] && i[1] == coordlist[coordlist.indexOf(i)+1][1]) {
+                if (i[1] < coordlist[coordlist.indexOf(i)-1][1] && i[0] < coordlist[coordlist.indexOf(i)+1][0]) {
+                    ctx.drawImage(corner_UR_LD,30*i[0],30*i[1]);
+                }
+                else if (corner_DR_LU_loaded && i[1] > coordlist[coordlist.indexOf(i)-1][1] && i[0] < coordlist[coordlist.indexOf(i)+1][0]) {
+                    ctx.drawImage(corner_DR_LU,30*i[0],30*i[1]);
+                }
+                else if (corner_UL_RD_loaded && i[1] < coordlist[coordlist.indexOf(i)-1][1] && i[0] > coordlist[coordlist.indexOf(i)+1][0]) {
+                    ctx.drawImage(corner_UL_RD,30*i[0],30*i[1]);
+                }
+                else if (corner_DL_RU_loaded && i[1] > coordlist[coordlist.indexOf(i)-1][1] && i[0] > coordlist[coordlist.indexOf(i)+1][0]) {
+                    ctx.drawImage(corner_DL_RU,30*i[0],30*i[1]);
+                }
+            }
+        }
+        else {
+            if (tail_down_loaded && ((i[1] < coordlist[coordlist.indexOf(i)-1][1] && !(i[1] == 0 && coordlist[coordlist.indexOf(i)-1][1] == 19) || (i[1]==19 && coordlist[coordlist.indexOf(i)-1][1] == 0)))) {
+                ctx.drawImage(tail_down,30*i[0],30*i[1]);
+            }
+            if (tail_up_loaded && i[1] > coordlist[coordlist.indexOf(i)-1][1]) {
+                ctx.drawImage(tail_up,30*i[0],30*i[1]);
+            }
+            if (tail_left_loaded && i[0] > coordlist[coordlist.indexOf(i)-1][0]) {
+                ctx.drawImage(tail_left,30*i[0],30*i[1]);
+            }
+            if (tail_right_loaded && i[0] < coordlist[coordlist.indexOf(i)-1][0]) {
+                ctx.drawImage(tail_right,30*i[0],30*i[1]);
+            }
         }
         powers();
         for(i=0;i<powersRn.length;i++){
             powersRn[i].make()
+        }
+    }
+    if (elapsed > fpsInterval) {
+        totaltime++;
+        then = now - elapsed%fpsInterval;
+        
+        
+        for(i=0;i<powersRn.length;i++){
             powersRn[i].time_left--
         }
         if(timeimmune<=timeimmunemax && timeimmune>0){
@@ -480,14 +482,19 @@ function animate() {
             timeforchoc--
         }
         else if(timeforchoc==0){
-            timeforchoc=25
-            //fpsInterval=fpsInterval*1.5
+            timeforchoc=30
+            fpsInterval=fpsInterval*1.5
             console.log("gay")
         }
         tailcoord=coordlist[coordlist.length-1]
         for (let i = coordlist.length-1; i >= 1; i--) {
             coordlist[i] = [...coordlist[i-1]];
         }
+        if (!(nextX === -X && nextY === -Y)) {
+            X = nextX;
+            Y = nextY;
+        }
+        change = "";
         coordlist[0] = [coordlist[0][0]+X,coordlist[0][1]+Y];
         head=coordlist[0]
         a=coordlist.slice(1).some(x => x[0]==head[0] && x[1]==head[1])
@@ -563,6 +570,7 @@ document.addEventListener('keydown',(event)=> {
                 started = true;
                 startanimate();
             }
+            movemade = true;
             if (X == 0 && Y == 1) {
                 break;
             }
@@ -572,8 +580,8 @@ document.addEventListener('keydown',(event)=> {
             else if (X==1 && Y==0){
                 change = "RU";
             }
-            X = 0;
-            Y = -1;
+            nextX = 0;
+            nextY = -1;
             break;
         case 's':
         case 'ArrowDown':
@@ -584,6 +592,7 @@ document.addEventListener('keydown',(event)=> {
             if (document.getElementById('game').style.display == 'none' || document.getElementById('rules-modal').style.display == 'block') {
                 break;
             }
+            movemade = true;
             if (X == 0 && Y == -1) {
                 break;
             }
@@ -593,8 +602,8 @@ document.addEventListener('keydown',(event)=> {
             else if (X==1 && Y==0){
                 change = "RD";
             }
-            X = 0;
-            Y = 1;
+            nextX = 0;
+            nextY = 1;
             break;
         case 'a':
         case 'ArrowLeft':
@@ -606,6 +615,7 @@ document.addEventListener('keydown',(event)=> {
                 started = true;
                 startanimate();
             }
+            movemade = true;
             if (X == 1 && Y == 0) {
                 break;
             }
@@ -615,8 +625,8 @@ document.addEventListener('keydown',(event)=> {
             else if (X==0 && Y==1){
                 change = "DL";
             }
-            X = -1;
-            Y = 0;
+            nextX = -1;
+            nextY = 0;
             break;
         case 'd':
         case 'ArrowRight':
@@ -629,6 +639,7 @@ document.addEventListener('keydown',(event)=> {
                 started = true;
                 startanimate();
             }
+            movemade = true;
             if (X == -1 && Y == 0) {
                 break;
             }
@@ -638,8 +649,8 @@ document.addEventListener('keydown',(event)=> {
             else if (Y==1 && X==0) {
                 change = "DR";
             }
-            X = 1;
-            Y = 0;
+            nextX = 1;
+            nextY = 0;
             break;
     }
     locked=true
