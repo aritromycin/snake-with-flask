@@ -47,6 +47,18 @@ let tail_right = new Image();
 tail_right.src = "static/tail-right.png";
 let tail_up = new Image();
 tail_up.src = "static/tail-up.png";
+let apple = new Image();
+apple.src = "static/apple.png";
+let milkshake = new Image();
+milkshake.src = "static/milkshake.png";
+let shawarma = new Image();
+shawarma.src = "static/shawarma.png";
+let chocolate = new Image();
+chocolate.src = "static/chocolate.png";
+let messfood = new Image();
+messfood.src = "static/messfood.png";
+
+
 
 
 let defcoordlist=[[10,10],[10,11],[10,12]]
@@ -78,6 +90,12 @@ let tail_down_loaded = false;
 let tail_left_loaded = false;
 let tail_right_loaded = false;
 let tail_up_loaded = false;
+let apple_loaded = false;
+let milkshake_loaded = false;
+let shawarma_loaded = false;
+let chocolate_loaded = false;
+let messfood_loaded = false;
+
 
 
 
@@ -173,6 +191,27 @@ tail_up.onload = (event)=>{
     tail_up_loaded = true;
     first()
 }
+apple.onload = (event)=>{
+    console.log(event.timeStamp);
+    apple_loaded = true;
+}
+shawarma.onload = (event)=>{
+    console.log(event.timeStamp);
+    shawarma_loaded = true;
+}
+milkshake.onload = (event)=>{
+    console.log(event.timeStamp);
+    milkshake_loaded = true;
+}
+chocolate.onload = (event)=>{
+    console.log(event.timeStamp);
+    chocolate_loaded = true;
+}
+messfood.onload = (event)=>{
+    console.log(event.timeStamp);
+    messfood_loaded = true;
+}
+
 
 
 function first(){
@@ -210,7 +249,7 @@ function first(){
 let scores={}
 let timeimmunemax=20
 let timeforchocmax=25
-let timeforchoc=25
+let timeforchoc=30
 let timeimmune=50
 let tailcoord
 let poweruptime=200
@@ -220,31 +259,28 @@ let totaltime=0
 let totaltimeimmune=0
 let speduptime=0
 let timestamp
-let username=document.getElementById("username").value
+let username
+
 let sessionID
 let causeofdeath
 let powerdownrn=0
 
 let powerArray=["Apple","Milkshake","Chocolate","Shawarma","Messfood"]
-let colorofpower={"Apple":"red","Milkshake":"orange","Chocolate":"brown","Shawarma":"yellow","Messfood":"grey"}
+let colorofpower={"Apple":apple,"Milkshake":milkshake,"Chocolate":chocolate,"Shawarma":shawarma,"Messfood":messfood}
 
 function power(name,time_left){
     this.name=name;
+    
     this.time_left=time_left;
     do{
         this.X=Math.floor(Math.random()*20)
         this.Y=Math.floor(Math.random()*20)
     }while(coordlist.some(seg => this.X==seg[0] && this.Y==seg[1]))
-    this.x=(this.X)*30+15
-    this.y=(this.Y)*30+15
+    this.x=(this.X)*30
+    this.y=(this.Y)*30
     this.make=function(){
-        ctx.beginPath();
-        ctx.strokeStyle=colorofpower[this.name];
-        ctx.fillStyle=colorofpower[this.name];
-        ctx.arc(this.x,this.y,15,0,2*Math.PI);
-        ctx.stroke();
-        ctx.fill()
-        ctx.strokeStyle="black";
+        let source = colorofpower[this.name];
+        ctx.drawImage(source,this.x,this.y)
     }
     this.remove=function(p){
         powersRn.splice(p,1)
@@ -288,7 +324,6 @@ function powers() {
             t=powerdowntime
             powerdownrn++
         }
-        console.log(this.name)
         powersRn.push(new power(name,t))
     }
 }
@@ -305,6 +340,7 @@ function scorecalc() {
     cancelAnimationFrame(alpha)
     console.log(scores)
     document.getElementById('restart-game').style.display=''
+
 }
 function animate() {
     
@@ -445,7 +481,8 @@ function animate() {
         }
         else if(timeforchoc==0){
             timeforchoc=25
-            fpsInterval=fpsInterval*1.5
+            //fpsInterval=fpsInterval*1.5
+            console.log("gay")
         }
         tailcoord=coordlist[coordlist.length-1]
         for (let i = coordlist.length-1; i >= 1; i--) {
@@ -506,6 +543,7 @@ let fpsInterval;
 
 
 function startanimate() {
+    username = document.getElementById("username").value;
     fpsInterval =100;
     then = Date.now();
     startTime = then;
