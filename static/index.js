@@ -57,12 +57,12 @@ loginbutton.addEventListener('click',(event)=>{
         if (data.status == "login_successful") {
             feedback2.innerHTML = `<p style='color:green;'>Login successful! Redirecting to game.</p>`;
             setTimeout(show,500,"rules-modal","login");
-            setTimeout(show,1000,"game","login");
+            setTimeout(show,500,"game","login");
         }
         else if (data.status == "new_account") {
             feedback2.innerHTML = `<p style='color:green;'>Account creation successful! Redirecting to game.</p>`;
             setTimeout(show,500,"rules-modal","login");
-            setTimeout(show,1000,"game","login");
+            setTimeout(show,500,"game","login");
         }
         else {
             feedback2.innerHTML = `<p style='color:red;'>Incorrect password. Try again.</p>`
