@@ -40,11 +40,27 @@
 
         </canvas>
         <button id="restart-game" style="display:none">Restart</button>
+        <script>
+            sessionID_url = "{{ url_for('find_sessionID')}}"
+            score_url="{{ url_for('score')}}"
+            scoreboard_url="{{ url_for('scoreboard')}}"
+        </script>
         <script src="{{ url_for('static', filename='game.js') }}"></script>
 
         </div>
+        <script>
+            let meh
+            fetch(`${scoreboard_url}`,{
+                method:"POST"
+            })
+            .then(response => response.json())
+            .then(data => {
+                meh=data
+                console.log(meh)
+                //document.getElementById("score").innerHTML="meh"+meh
+            });
+        </script>
         <div id="score" style="display:none;">
-        
         </div>
         <script>
             username_check_url = "{{ url_for('check_username') }}"
