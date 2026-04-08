@@ -64,10 +64,10 @@ def scoreboard():
         firstline=lines[0].strip().split(',')
         lastline=lines[-1].strip().split(',')
         sessionID=lastline[1]
-        for line in f:
+        for line in lines:
             L=line.strip().split(',')
             if L[1]==sessionID:
-                maxscore=max(maxscore,L[3])
+                maxscore=max(maxscore,int(L[3]))
         data_return={}
         for i in range(len(firstline)):
             data_return[firstline[i]]=lastline[i]

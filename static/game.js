@@ -207,6 +207,7 @@ function first(){
     totaltime=0
     totaltimeimmune=0
     speduptime=0
+    turnbuffer=[]
     powersRn.splice(0,powersRn.length)
     ctx.clearRect(0,0,c.width,c.height);
     for (let i=0; i <=600; i+=30) {
@@ -237,8 +238,8 @@ function first(){
 let scores={}
 let timeimmunemax=20
 let timeforchocmax=25
-let timeforchoc=30
-let timeimmune=50
+let timeforchoc=2*timeforchocmax
+let timeimmune=2*timeimmunemax
 let tailcoord
 let poweruptime=200
 let powerdowntime=100
@@ -323,7 +324,18 @@ function powers() {
         powersRn.push(new power(name,t))
     }
 }
+async function showscore() {
+    document.getElementById("score").style.display='inline'
+    document.getElementById("score").innerHTML="meh"+scores.score
+    await fetch(`${score_url}`,{
+        method:"POST",
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(scores)
+    });
 
+    let response=await fetch(`${scoreboard_url}`,{method:'POST'});
+    let data=await response.json();
+}
 function scorecalc() {
     scores.time=timestamp
     scores.sessionID=sessionID
@@ -336,12 +348,7 @@ function scorecalc() {
     cancelAnimationFrame(alpha)
     console.log(scores)
     document.getElementById('restart-game').style.display=''
-    fetch(`${score_url}`,{
-        method:"POST",
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify(scores)
-    });
-    document.getElementById("score").style.display='inline'
+    showscore()
 }
 function animate() {
     
@@ -362,31 +369,32 @@ function animate() {
         ctx.lineTo(i,600)
         ctx.stroke();
     }
-    for (i of coordlist) {
-        if (coordlist.indexOf(i) == 0) {
-            if (turnbuffer.length > 1 && turnbuffer[0] == "L" && turnbuffer[1] == "U") {
-                ctx.drawImage(snake_head_UL,30*i[0]-10,30*i[1]);
+    for (i in coordlist) {
+        i=Number(i)
+        if (i == 0) {
+            if (turnbuffer.length > 1 && turnbuffer[0] == "U" && turnbuffer[1] == "L") {
+                ctx.drawImage(snake_head_UL,30*coordlist[i][0]-10,30*coordlist[i][1]);
             }
-            else if (turnbuffer.length > 1 && turnbuffer[0] == "U" && turnbuffer[1] == "L") {
-                ctx.drawImage(snake_head_UR,30*i[0],30*i[1]);
+            else if (turnbuffer.length > 1 && turnbuffer[0] == "U" && turnbuffer[1] == "R") {
+                ctx.drawImage(snake_head_UR,30*coordlist[i][0],30*coordlist[i][1]);
             }
             else if (turnbuffer.length > 1 && turnbuffer[0] == "D" && turnbuffer[1] == "L") {
-                ctx.drawImage(snake_head_DL,30*i[0]-10,30*i[1]);
+                ctx.drawImage(snake_head_DL,30*coordlist[i][0]-10,30*coordlist[i][1]);
             }
             else if (turnbuffer.length > 1 && turnbuffer[0] == "D" && turnbuffer[1] == "R") {
-                ctx.drawImage(snake_head_DR,30*i[0],30*i[1]);
+                ctx.drawImage(snake_head_DR,30*coordlist[i][0],30*coordlist[i][1]);
             }
             else if (turnbuffer.length > 1 && turnbuffer[0] == "L" && turnbuffer[1] == "U") {
-                ctx.drawImage(snake_head_LU,30*i[0],30*i[1]-10);
+                ctx.drawImage(snake_head_LU,30*coordlist[i][0],30*coordlist[i][1]-10);
             }
             else if (turnbuffer.length > 1 && turnbuffer[0] == "L" && turnbuffer[1] == "D") {
-                ctx.drawImage(snake_head_LD,30*i[0],30*i[1]);
+                ctx.drawImage(snake_head_LD,30*coordlist[i][0],30*coordlist[i][1]);
             }
             else if (turnbuffer.length > 1 && turnbuffer[0] == "R" && turnbuffer[1] == "U") {
-                ctx.drawImage(snake_head_RU,30*i[0],30*i[1]-10);
+                ctx.drawImage(snake_head_RU,30*coordlist[i][0],30*coordlist[i][1]-10);
             }
             else if (turnbuffer.length > 1 && turnbuffer[0] == "R" && turnbuffer[1] == "D") {
-                ctx.drawImage(snake_head_RD,30*i[0],30*i[1]);
+                ctx.drawImage(snake_head_RD,30*coordlist[i][0],30*coordlist[i][1]);
             }
             else if (turnbuffer.length > 1 && turnbuffer[0] == "U" && turnbuffer[1] == "D") {
                 turnbuffer.splice(1,1);
@@ -414,68 +422,68 @@ function animate() {
             }
             else {
                 if (up_loaded && Y == -1 && X == 0) {
-                    ctx.drawImage(snake_head_up,30*i[0],30*i[1]);
+                    ctx.drawImage(snake_head_up,30*coordlist[i][0],30*coordlist[i][1]);
                 }
                 if (down_loaded && Y == 1 && X == 0) {
-                    ctx.drawImage(snake_head_down,30*i[0],30*i[1]);
+                    ctx.drawImage(snake_head_down,30*coordlist[i][0],30*coordlist[i][1]);
                 }
                 if (left_loaded && Y == 0 && X == -1) {
-                    ctx.drawImage(snake_head_left,30*i[0],30*i[1]);
+                    ctx.drawImage(snake_head_left,30*coordlist[i][0],30*coordlist[i][1]);
                 }
                 if (right_loaded && Y == 0 && X == 1) {
-                    ctx.drawImage(snake_head_right,30*i[0],30*i[1]);
+                    ctx.drawImage(snake_head_right,30*coordlist[i][0],30*coordlist[i][1]);
                 }  
             }
             
         }
-        else if (coordlist.indexOf(i) < coordlist.length-1){
-            if (ver_loaded && i[0] == coordlist[coordlist.indexOf(i)-1][0] && i[0] == coordlist[coordlist.indexOf(i)+1][0]) {
-                ctx.drawImage(body_ver,30*i[0],30*i[1]);
+        else if (i < coordlist.length-1){
+            if (ver_loaded && coordlist[i][0] == coordlist[i-1][0] && coordlist[i][0] == coordlist[i+1][0]) {
+                ctx.drawImage(body_ver,30*coordlist[i][0],30*coordlist[i][1]);
             }
-            else if (hor_loaded && i[1] == coordlist[coordlist.indexOf(i)-1][1] && i[1] == coordlist[coordlist.indexOf(i)+1][1]) {
-                ctx.drawImage(body_hor,30*i[0],30*i[1]);
+            else if (hor_loaded && coordlist[i][1] == coordlist[i-1][1] && coordlist[i][1] == coordlist[i+1][1]) {
+                ctx.drawImage(body_hor,30*coordlist[i][0],30*coordlist[i][1]);
             }
-            else if (i[1] == coordlist[coordlist.indexOf(i)-1][1] && i[0] == coordlist[coordlist.indexOf(i)+1][0]) {
-                if (corner_UR_LD_loaded && i[0] < coordlist[coordlist.indexOf(i)-1][0] && i[1] < coordlist[coordlist.indexOf(i)+1][1]) {
-                    ctx.drawImage(corner_UR_LD,30*i[0],30*i[1]);
+            else if (coordlist[i][1] == coordlist[i-1][1] && coordlist[i][0] == coordlist[i+1][0]) {
+                if (corner_UR_LD_loaded && coordlist[i][0] < coordlist[i-1][0] && coordlist[i][1] < coordlist[i+1][1]) {
+                    ctx.drawImage(corner_UR_LD,30*coordlist[i][0],30*coordlist[i][1]);
                 }
-                else if (corner_DR_LU_loaded && i[0] < coordlist[coordlist.indexOf(i)-1][0] && i[1] > coordlist[coordlist.indexOf(i)+1][1]) {
-                    ctx.drawImage(corner_DR_LU,30*i[0],30*i[1]);
+                else if (corner_DR_LU_loaded && coordlist[i][0] < coordlist[i-1][0] && coordlist[i][1] > coordlist[i+1][1]) {
+                    ctx.drawImage(corner_DR_LU,30*coordlist[i][0],30*coordlist[i][1]);
                 }
-                else if (corner_UL_RD_loaded && i[0] > coordlist[coordlist.indexOf(i)-1][0] && i[1] < coordlist[coordlist.indexOf(i)+1][1]) {
-                    ctx.drawImage(corner_UL_RD,30*i[0],30*i[1]);
+                else if (corner_UL_RD_loaded && coordlist[i][0] > coordlist[i-1][0] && coordlist[i][1] < coordlist[i+1][1]) {
+                    ctx.drawImage(corner_UL_RD,30*coordlist[i][0],30*coordlist[i][1]);
                 }
-                else if (corner_DL_RU_loaded && i[0] > coordlist[coordlist.indexOf(i)-1][0] && i[1] > coordlist[coordlist.indexOf(i)+1][1]) {
-                    ctx.drawImage(corner_DL_RU,30*i[0],30*i[1]);
+                else if (corner_DL_RU_loaded && coordlist[i][0] > coordlist[i-1][0] && coordlist[i][1] > coordlist[i+1][1]) {
+                    ctx.drawImage(corner_DL_RU,30*coordlist[i][0],30*coordlist[i][1]);
                 }
             }
-            else if (corner_UR_LD_loaded && i[0] == coordlist[coordlist.indexOf(i)-1][0] && i[1] == coordlist[coordlist.indexOf(i)+1][1]) {
-                if (i[1] < coordlist[coordlist.indexOf(i)-1][1] && i[0] < coordlist[coordlist.indexOf(i)+1][0]) {
-                    ctx.drawImage(corner_UR_LD,30*i[0],30*i[1]);
+            else if (corner_UR_LD_loaded && coordlist[i][0] == coordlist[i-1][0] && coordlist[i][1] == coordlist[i+1][1]) {
+                if (coordlist[i][1] < coordlist[i-1][1] && coordlist[i][0] < coordlist[i+1][0]) {
+                    ctx.drawImage(corner_UR_LD,30*coordlist[i][0],30*coordlist[i][1]);
                 }
-                else if (corner_DR_LU_loaded && i[1] > coordlist[coordlist.indexOf(i)-1][1] && i[0] < coordlist[coordlist.indexOf(i)+1][0]) {
-                    ctx.drawImage(corner_DR_LU,30*i[0],30*i[1]);
+                else if (corner_DR_LU_loaded && coordlist[i][1] > coordlist[i-1][1] && coordlist[i][0] < coordlist[i+1][0]) {
+                    ctx.drawImage(corner_DR_LU,30*coordlist[i][0],30*coordlist[i][1]);
                 }
-                else if (corner_UL_RD_loaded && i[1] < coordlist[coordlist.indexOf(i)-1][1] && i[0] > coordlist[coordlist.indexOf(i)+1][0]) {
-                    ctx.drawImage(corner_UL_RD,30*i[0],30*i[1]);
+                else if (corner_UL_RD_loaded && coordlist[i][1] < coordlist[i-1][1] && coordlist[i][0] > coordlist[i+1][0]) {
+                    ctx.drawImage(corner_UL_RD,30*coordlist[i][0],30*coordlist[i][1]);
                 }
-                else if (corner_DL_RU_loaded && i[1] > coordlist[coordlist.indexOf(i)-1][1] && i[0] > coordlist[coordlist.indexOf(i)+1][0]) {
-                    ctx.drawImage(corner_DL_RU,30*i[0],30*i[1]);
+                else if (corner_DL_RU_loaded && coordlist[i][1] > coordlist[i-1][1] && coordlist[i][0] > coordlist[i+1][0]) {
+                    ctx.drawImage(corner_DL_RU,30*coordlist[i][0],30*coordlist[i][1]);
                 }
             }
         }
         else {
-            if (tail_down_loaded && ((i[1] < coordlist[coordlist.indexOf(i)-1][1] && !(i[1] == 0 && coordlist[coordlist.indexOf(i)-1][1] == 19) || (i[1]==19 && coordlist[coordlist.indexOf(i)-1][1] == 0)))) {
-                ctx.drawImage(tail_down,30*i[0],30*i[1]);
+            if (tail_down_loaded && ((coordlist[i][1] < coordlist[i-1][1] && !(coordlist[i][1] == 0 && coordlist[i-1][1] == 19)) || (coordlist[i][1]==19 && coordlist[i-1][1] == 0))) {
+                ctx.drawImage(tail_down,30*coordlist[i][0],30*coordlist[i][1]);
             }
-            if (tail_up_loaded && i[1] > coordlist[coordlist.indexOf(i)-1][1]) {
-                ctx.drawImage(tail_up,30*i[0],30*i[1]);
+            if (tail_up_loaded && ((coordlist[i][1] > coordlist[i-1][1] && !(coordlist[i][1] == 19 && coordlist[i-1][1] == 0)) || (coordlist[i][1]==0 && coordlist[i-1][1] == 19))) {
+                ctx.drawImage(tail_up,30*coordlist[i][0],30*coordlist[i][1]);
             }
-            if (tail_left_loaded && i[0] > coordlist[coordlist.indexOf(i)-1][0]) {
-                ctx.drawImage(tail_left,30*i[0],30*i[1]);
+            if (tail_left_loaded && ((coordlist[i][0] > coordlist[i-1][0] && !(coordlist[i][0] == 19 && coordlist[i-1][0] == 0)) || (coordlist[i][0]==0 && coordlist[i-1][0] == 19))) {
+                ctx.drawImage(tail_left,30*coordlist[i][0],30*coordlist[i][1]);
             }
-            if (tail_right_loaded && i[0] < coordlist[coordlist.indexOf(i)-1][0]) {
-                ctx.drawImage(tail_right,30*i[0],30*i[1]);
+            if (tail_right_loaded && ((coordlist[i][0] < coordlist[i-1][0] && !(coordlist[i][0] == 0 && coordlist[i-1][0] == 19)) || (coordlist[i][0]==19 && coordlist[i-1][0] == 0))) {
+                ctx.drawImage(tail_right,30*coordlist[i][0],30*coordlist[i][1]);
             }
         }
         powers();
@@ -500,14 +508,14 @@ function animate() {
             timeimmune--
         }
         else if(timeimmune==0){
-            timeimmune=50
+            timeimmune=2*timeimmunemax
         }
         if(timeforchoc<=timeforchocmax && timeforchoc>0){
             speduptime++;
             timeforchoc--
         }
         else if(timeforchoc==0){
-            timeforchoc=30
+            timeforchoc=2*timeforchocmax
             fpsInterval=deffps
         }
         tailcoord=coordlist[coordlist.length-1]
@@ -527,7 +535,7 @@ function animate() {
             causeofdeath="self"
             scorecalc()}
         if(head[0]<0||head[0]>=20||head[1]<0||head[1]>=20){
-            if(timeimmune==50){
+            if(timeimmune==2*timeimmunemax){
                 causeofdeath="wall"
                 scorecalc()
             }
