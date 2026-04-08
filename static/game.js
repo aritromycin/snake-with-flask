@@ -207,7 +207,7 @@ function first(){
     totaltime=0
     totaltimeimmune=0
     speduptime=0
-    turnbuffer=[]
+    turnbuffer.splice(0,turnbuffer.length)
     powersRn.splice(0,powersRn.length)
     ctx.clearRect(0,0,c.width,c.height);
     for (let i=0; i <=600; i+=30) {
