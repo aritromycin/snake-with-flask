@@ -64,6 +64,7 @@ messfood.src = "static/messfood.png";
 let defcoordlist=[[10,10],[10,11],[10,12]]
 let coordlist=[...defcoordlist]
 let defX=0,defY=-1,defchange="";
+let deffps = 100;
 let X = defX;
 let Y = defY;
 let nextcoords = [[X,Y]];
@@ -215,26 +216,80 @@ messfood.onload = (event)=>{
 }
 
 
+function drawCanvas() {
+    ctx.clearRect(0,0,c.width,c.height);
+    ctx.beginPath();
+    ctx.fillStyle = "#c0edab"
+    ctx.roundRect(0,0,600,600,10);
+    ctx.fill();
+    ctx.strokeStyle = "#0a6b1a"
+    for (let i=0; i <=600; i+=30) {
+        ctx.beginPath()
+        if (i!=0 && i!=600) {
+            ctx.lineWidth = 0.4;
+            
+            ctx.moveTo(0,i)
+            ctx.lineTo(600,i)
+        }
+        else if (i == 0) {
+            ctx.lineWidth = 2;
+            ctx.moveTo(10,1)
+            ctx.lineTo(590,1)
+        }
+        else if (i == 600) {
+            ctx.lineWidth = 2;
+            ctx.moveTo(10,599)
+            ctx.lineTo(590,599)
+        }
+        ctx.stroke();
+    }
+    for (let i=0; i <=600; i+=30) {
+        ctx.beginPath()
+        if (i!=0 && i!=600) {
+            ctx.lineWidth = 0.4;
+            ctx.moveTo(i,0)
+            ctx.lineTo(i,600)
+        }
+        else if (i == 0) {
+            ctx.lineWidth = 2;
+            ctx.moveTo(1,10)
+            ctx.lineTo(1,590)
+        }
+        else if (i == 600) {
+            ctx.lineWidth = 2;
+            ctx.moveTo(599,10)
+            ctx.lineTo(599,590)
+        }
+        ctx.stroke();
+    }
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(10,10,9,Math.PI,1.5*Math.PI);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(10,590,9,0.5*Math.PI,Math.PI);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(590,590,9,0,0.5*Math.PI);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(590,10,9,1.5*Math.PI,2*Math.PI)
+    ctx.stroke();
+}
+
+
 
 function first(){
     started=false
     coordlist=[...defcoordlist]
     X=defX
     Y=defY
+    fpsInterval = deffps;
     change=defchange
-    ctx.clearRect(0,0,c.width,c.height);
-    for (let i=0; i <=600; i+=30) {
-        ctx.beginPath()
-        ctx.moveTo(0,i)
-        ctx.lineTo(600,i)
-        ctx.stroke();
-    }
-    for (let i=0; i <=600; i+=30) {
-        ctx.beginPath()
-        ctx.moveTo(i,0)
-        ctx.lineTo(i,600)
-        ctx.stroke();
-    }
+    turnbuffer = []
+    nextcoords = [[X,Y]]
+    timeforchoc = 30;
+    drawCanvas();
     for (i of coordlist) {
         if (coordlist.indexOf(i) == 0) {
             ctx.drawImage(snake_head_up,30*i[0],30*i[1]);
@@ -350,25 +405,25 @@ function animate() {
 
     now = Date.now();
     elapsed = now - then;
-    ctx.clearRect(0,0,c.width,c.height);
-    for (let i=0; i <=600; i+=30) {
-        ctx.beginPath()
-        ctx.moveTo(0,i)
-        ctx.lineTo(600,i)
-        ctx.stroke();
-    }
-    for (let i=0; i <=600; i+=30) {
-        ctx.beginPath()
-        ctx.moveTo(i,0)
-        ctx.lineTo(i,600)
-        ctx.stroke();
-    }
+    drawCanvas();
+    ctx.beginPath();
+    ctx.arc(10,10,10,Math.PI,1.5*Math.PI);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(10,590,10,0.5*Math.PI,Math.PI);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(590,590,10,0,0.5*Math.PI);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(590,10,10,1.5*Math.PI,2*Math.PI)
+    ctx.stroke();
     for (i of coordlist) {
         if (coordlist.indexOf(i) == 0) {
-            if (turnbuffer.length > 1 && turnbuffer[0] == "L" && turnbuffer[1] == "U") {
+            if (turnbuffer.length > 1 && turnbuffer[0] == "U" && turnbuffer[1] == "L") {
                 ctx.drawImage(snake_head_UL,30*i[0]-10,30*i[1]);
             }
-            else if (turnbuffer.length > 1 && turnbuffer[0] == "U" && turnbuffer[1] == "L") {
+            else if (turnbuffer.length > 1 && turnbuffer[0] == "U" && turnbuffer[1] == "R") {
                 ctx.drawImage(snake_head_UR,30*i[0],30*i[1]);
             }
             else if (turnbuffer.length > 1 && turnbuffer[0] == "D" && turnbuffer[1] == "L") {
@@ -437,45 +492,45 @@ function animate() {
                 ctx.drawImage(body_hor,30*i[0],30*i[1]);
             }
             else if (i[1] == coordlist[coordlist.indexOf(i)-1][1] && i[0] == coordlist[coordlist.indexOf(i)+1][0]) {
-                if (corner_UR_LD_loaded && i[0] < coordlist[coordlist.indexOf(i)-1][0] && i[1] < coordlist[coordlist.indexOf(i)+1][1]) {
+                if (corner_UR_LD_loaded && (((i[0] < coordlist[coordlist.indexOf(i)-1][0] && !(i[0] == 0 && coordlist[coordlist.indexOf(i)-1][0] == 19)) || (i[0]==19 && coordlist[coordlist.indexOf(i)-1][0] == 0)) && ((i[1] < coordlist[coordlist.indexOf(i)+1][1] && !(i[1] == 0 && coordlist[coordlist.indexOf(i)+1][1] == 19)) || (i[1]==19 && coordlist[coordlist.indexOf(i)+1][1] == 0)))) {
                     ctx.drawImage(corner_UR_LD,30*i[0],30*i[1]);
                 }
-                else if (corner_DR_LU_loaded && i[0] < coordlist[coordlist.indexOf(i)-1][0] && i[1] > coordlist[coordlist.indexOf(i)+1][1]) {
+                else if (corner_DR_LU_loaded && (((i[0] < coordlist[coordlist.indexOf(i)-1][0] && !(i[0] == 0 && coordlist[coordlist.indexOf(i)-1][0] == 19)) || (i[0]==19 && coordlist[coordlist.indexOf(i)-1][0] == 0)) && ((i[1] > coordlist[coordlist.indexOf(i)+1][1] && !(i[1] == 19 && coordlist[coordlist.indexOf(i)+1][1] == 0)) || (i[1]==0 && coordlist[coordlist.indexOf(i)+1][1] == 19)))) {
                     ctx.drawImage(corner_DR_LU,30*i[0],30*i[1]);
                 }
-                else if (corner_UL_RD_loaded && i[0] > coordlist[coordlist.indexOf(i)-1][0] && i[1] < coordlist[coordlist.indexOf(i)+1][1]) {
+                else if (corner_UL_RD_loaded && (((i[0] > coordlist[coordlist.indexOf(i)-1][0] && !(i[0] == 19 && coordlist[coordlist.indexOf(i)-1][0] == 0)) || (i[0]==0 && coordlist[coordlist.indexOf(i)-1][0] == 19)) && ((i[1] < coordlist[coordlist.indexOf(i)+1][1] && !(i[1] == 0 && coordlist[coordlist.indexOf(i)+1][1] == 19)) || (i[1]==19 && coordlist[coordlist.indexOf(i)+1][1] == 0)))) {
                     ctx.drawImage(corner_UL_RD,30*i[0],30*i[1]);
                 }
-                else if (corner_DL_RU_loaded && i[0] > coordlist[coordlist.indexOf(i)-1][0] && i[1] > coordlist[coordlist.indexOf(i)+1][1]) {
+                else if (corner_DL_RU_loaded && (((i[0] > coordlist[coordlist.indexOf(i)-1][0] && !(i[0] == 19 && coordlist[coordlist.indexOf(i)-1][0] == 0)) || (i[0]==0 && coordlist[coordlist.indexOf(i)-1][0] == 19)) && ((i[1] > coordlist[coordlist.indexOf(i)+1][1] && !(i[1] == 19 && coordlist[coordlist.indexOf(i)+1][1] == 0)) || (i[1]==0 && coordlist[coordlist.indexOf(i)+1][1] == 19)))) {
                     ctx.drawImage(corner_DL_RU,30*i[0],30*i[1]);
                 }
             }
-            else if (corner_UR_LD_loaded && i[0] == coordlist[coordlist.indexOf(i)-1][0] && i[1] == coordlist[coordlist.indexOf(i)+1][1]) {
-                if (i[1] < coordlist[coordlist.indexOf(i)-1][1] && i[0] < coordlist[coordlist.indexOf(i)+1][0]) {
+            else if (i[0] == coordlist[coordlist.indexOf(i)-1][0] && i[1] == coordlist[coordlist.indexOf(i)+1][1]) {
+                if (corner_UR_LD_loaded && (((i[1] < coordlist[coordlist.indexOf(i)-1][1] && !(i[1] == 0 && coordlist[coordlist.indexOf(i)-1][1] == 19)) || (i[1]==19 && coordlist[coordlist.indexOf(i)-1][1] == 0)) && ((i[0] < coordlist[coordlist.indexOf(i)+1][0] && !(i[0] == 0 && coordlist[coordlist.indexOf(i)+1][0] == 19)) || (i[0]==19 && coordlist[coordlist.indexOf(i)+1][0] == 0)))) {
                     ctx.drawImage(corner_UR_LD,30*i[0],30*i[1]);
                 }
-                else if (corner_DR_LU_loaded && i[1] > coordlist[coordlist.indexOf(i)-1][1] && i[0] < coordlist[coordlist.indexOf(i)+1][0]) {
+                else if (corner_DR_LU_loaded && (((i[1] > coordlist[coordlist.indexOf(i)-1][1] && !(i[1] == 19 && coordlist[coordlist.indexOf(i)-1][1] == 0)) || (i[1]==0 && coordlist[coordlist.indexOf(i)-1][1] == 19)) && ((i[0] < coordlist[coordlist.indexOf(i)+1][0] && !(i[0] == 0 && coordlist[coordlist.indexOf(i)+1][0] == 19)) || (i[0]==19 && coordlist[coordlist.indexOf(i)+1][0] == 0)))) {
                     ctx.drawImage(corner_DR_LU,30*i[0],30*i[1]);
                 }
-                else if (corner_UL_RD_loaded && i[1] < coordlist[coordlist.indexOf(i)-1][1] && i[0] > coordlist[coordlist.indexOf(i)+1][0]) {
+                else if (corner_UL_RD_loaded && (((i[1] < coordlist[coordlist.indexOf(i)-1][1] && !(i[1] == 0 && coordlist[coordlist.indexOf(i)-1][1] == 19)) || (i[1]==19 && coordlist[coordlist.indexOf(i)-1][1] == 0)) && ((i[0] > coordlist[coordlist.indexOf(i)+1][0] && !(i[0] == 19 && coordlist[coordlist.indexOf(i)+1][0] == 0)) || (i[0]==0 && coordlist[coordlist.indexOf(i)+1][0] == 19)))) {
                     ctx.drawImage(corner_UL_RD,30*i[0],30*i[1]);
                 }
-                else if (corner_DL_RU_loaded && i[1] > coordlist[coordlist.indexOf(i)-1][1] && i[0] > coordlist[coordlist.indexOf(i)+1][0]) {
+                else if (corner_DL_RU_loaded && (((i[1] > coordlist[coordlist.indexOf(i)-1][1] && !(i[1] == 19 && coordlist[coordlist.indexOf(i)-1][1] == 0)) || (i[1]==0 && coordlist[coordlist.indexOf(i)-1][1] == 19)) && ((i[0] > coordlist[coordlist.indexOf(i)+1][0] && !(i[0] == 19 && coordlist[coordlist.indexOf(i)+1][0] == 0)) || (i[0]==0 && coordlist[coordlist.indexOf(i)+1][0] == 19)))) {
                     ctx.drawImage(corner_DL_RU,30*i[0],30*i[1]);
                 }
             }
         }
         else {
-            if (tail_down_loaded && ((i[1] < coordlist[coordlist.indexOf(i)-1][1] && !(i[1] == 0 && coordlist[coordlist.indexOf(i)-1][1] == 19) || (i[1]==19 && coordlist[coordlist.indexOf(i)-1][1] == 0)))) {
+            if (tail_down_loaded && ((i[1] < coordlist[coordlist.indexOf(i)-1][1] && !(i[1] == 0 && coordlist[coordlist.indexOf(i)-1][1] == 19)) || (i[1]==19 && coordlist[coordlist.indexOf(i)-1][1] == 0))) {
                 ctx.drawImage(tail_down,30*i[0],30*i[1]);
             }
-            if (tail_up_loaded && i[1] > coordlist[coordlist.indexOf(i)-1][1]) {
+            if (tail_up_loaded && ((i[1] > coordlist[coordlist.indexOf(i)-1][1] && !(i[1] == 19 && coordlist[coordlist.indexOf(i)-1][1] == 0)) || (i[1]==0 && coordlist[coordlist.indexOf(i)-1][1] == 19))) {
                 ctx.drawImage(tail_up,30*i[0],30*i[1]);
             }
-            if (tail_left_loaded && i[0] > coordlist[coordlist.indexOf(i)-1][0]) {
+            if (tail_left_loaded && ((i[0] > coordlist[coordlist.indexOf(i)-1][0] && !(i[0] == 19 && coordlist[coordlist.indexOf(i)-1][0] == 0)) || (i[0]==0 && coordlist[coordlist.indexOf(i)-1][0] == 19))) {
                 ctx.drawImage(tail_left,30*i[0],30*i[1]);
             }
-            if (tail_right_loaded && i[0] < coordlist[coordlist.indexOf(i)-1][0]) {
+            if (tail_right_loaded && ((i[0] < coordlist[coordlist.indexOf(i)-1][0] && !(i[0] == 0 && coordlist[coordlist.indexOf(i)-1][0] == 19)) || (i[0]==19 && coordlist[coordlist.indexOf(i)-1][0] == 0))) {
                 ctx.drawImage(tail_right,30*i[0],30*i[1]);
             }
         }
@@ -486,10 +541,12 @@ function animate() {
     }
     if (elapsed > fpsInterval) {
         console.log(turnbuffer)
+        console.log(nextcoords)
+        console.log(X,Y)
         totaltime++;
         then = now - elapsed%fpsInterval;
         
-        if (turnbuffer.length > 0) {
+        if (turnbuffer.length > 1) {
             turnbuffer.splice(0,1);
         }
         
@@ -578,7 +635,7 @@ let fpsInterval;
 
 function startanimate() {
     username = document.getElementById("username").value;
-    fpsInterval =100;
+    fpsInterval = deffps;
     then = Date.now();
     startTime = then;
     animate();
@@ -596,7 +653,7 @@ document.addEventListener('keydown',(event)=> {
                 started = true;
                 startanimate();
             }
-            if (X == 0 && Y == 1) {
+            if (turnbuffer[turnbuffer.length-1]=="D" || turnbuffer[turnbuffer.length-1]=="U") {
                 break;
             }
             /*if (X == -1 && Y==0) {
@@ -617,7 +674,7 @@ document.addEventListener('keydown',(event)=> {
             if (document.getElementById('game').style.display == 'none' || document.getElementById('rules-modal').style.display == 'block') {
                 break;
             }
-            if (X == 0 && Y == -1) {
+            if (turnbuffer[turnbuffer.length-1]=="U" || turnbuffer[turnbuffer.length-1]=="D") {
                 break;
             }
             /*if (X == -1 && Y==0) {
@@ -639,7 +696,7 @@ document.addEventListener('keydown',(event)=> {
                 started = true;
                 startanimate();
             }
-            if (X == 1 && Y == 0) {
+            if (turnbuffer[turnbuffer.length-1]=="L" || turnbuffer[turnbuffer.length-1]=="R") {
                 break;
             }
             /*if (X==0 && Y == -1) {
@@ -662,7 +719,7 @@ document.addEventListener('keydown',(event)=> {
                 started = true;
                 startanimate();
             }
-            if (X == -1 && Y == 0) {
+            if (turnbuffer[turnbuffer.length-1]=="R" || turnbuffer[turnbuffer.length-1]=="L") {
                 break;
             }
             /*if (Y == -1 && X==0) {
@@ -671,7 +728,7 @@ document.addEventListener('keydown',(event)=> {
             else if (Y==1 && X==0) {
                 turnbuffer.push("DR");
             }*/
-            turnbuffer.push("D")
+            turnbuffer.push("R")
             nextcoords.push([1,0])
             break;
     }
