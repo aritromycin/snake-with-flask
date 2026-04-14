@@ -5,23 +5,30 @@
 
     <head>
 
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
         <link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
+        
         <title>Testing page showing</title>
 
     </head>
 
     <body>
-
-        <fieldset id="login">
+        <div id="game-header">
+            <h1 class="snaketext text-center" id="title">SNAKE</h1>
+            <h2 class="snakesubtext text-center" id="subtitle">the classic, reimagined</h2>
+        </div>
+        <div id="login">
+        <fieldset id="login-box">
             <label id="username-label" class="mytext">Username</label><br>
-            <input type="text" id="username" autocomplete="on"><button id="username-check" type="button" class="mytext">Continue</button>
+            <input type="text" id="username" autocomplete="on"><button id="username-check" type="button" class="mytext btn btn-primary m-1">Continue</button>
             <div id="feedback-message" class="mytext"></div>
             <div id="password-box" style="display:none;">
                 <label id="password-label" class="mytext">Password</label><br>
-                <input type="password" id="password" autocomplete="off"><button id="login-button" type="button"  class="mytext">Login</button>
+                <input type="password" id="password" autocomplete="off"><button id="login-button" type="button"  class="mytext btn btn-primary m-1">Login</button>
                 <div id="feedback-message-2" class="mytext"></div>
             </div>
         </fieldset>
+        </div>
         <div id="rules-modal" style="display:none;" class="mytext">
             <div id="rules">
                 <h2 class="rules-heading">Rules</h2>
@@ -39,7 +46,7 @@
         <canvas id="game-canvas" width="600" height="600">
 
         </canvas>
-        <button id="restart-game" style="display:none">Restart</button>
+        <button id="restart-game" style="display:none" class="mytext">Restart</button>
         <script src="{{ url_for('static', filename='game.js') }}"></script>
 
         </div>

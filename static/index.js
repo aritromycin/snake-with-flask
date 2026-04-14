@@ -25,10 +25,10 @@ checkbutton.addEventListener('click',(event)=>{
     .then(response => response.json())
     .then(data => {
         if (data.status == "existing") {
-            feedback.innerHTML = `<p style='color:green;'>Welcome back, ${username}!</p>`;
+            feedback.innerHTML = `<p style='color:green;'>Welcome back, <b>${username}</b>!</p>`;
         }
         else {
-            feedback.innerHTML = `<p style='color:green;'>Welcome, ${username}. Enter a password to create your account.</p>`
+            feedback.innerHTML = `<p style='color:green;'>Welcome, <b>${username}</b>. Enter a password to create your account.</p>`
         }
     }) // when username is entered, checks using app.py whether or not it is present in the user_data.txt
     .then(() => {
