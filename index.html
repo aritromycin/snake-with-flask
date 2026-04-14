@@ -36,25 +36,44 @@
             </div>
         </div>
         <div id="game" style="display:none;">
-        <canvas id="game-canvas" width="600" height="600">
-
-        </canvas>
-        <button id="restart-game" style="display:none">Restart</button>
-        <script>
-            sessionID_url = "{{ url_for('find_sessionID')}}"
-            score_url="{{ url_for('score')}}"
-            scoreboard_url="{{ url_for('scoreboard')}}"
-        </script>
-        <script src="{{ url_for('static', filename='game.js') }}"></script>
-
+            <div id="game-top">
+                <div id="canvases">
+                    <canvas id="snake-canvas" width="600" height="600"></canvas>
+                    <canvas id="power-canvas" width="600" height="600"></canvas>
+                    <canvas id="grid-canvas" width="600" height="600"></canvas>
+                </div>
+                <fieldset id="current-score" >
+                    <div style="display: table;">
+                        <p id="length" class="current-score"></p>
+                        <p id="max-score" class="current-score"></p>
+                    </div>
+                    <div style="display: table;">
+                        <p id="duration" class="current-score"></p>
+                        <p id="achievements" class="current-score"></p>
+                    </div>
+                </fieldset>
+            </div>
         </div>
         <div id="score" style="display:none;">
+        <div style="display: table;">
+        <p id="final-length" class="final-score"></p>
+        <p id="final-max-score" class="final-score"></p></div>
+        <div style="display: table;">
+        <p id="final-duration" class="final-score"></p>
+        <p id="final-achievements" class="final-score"></p></div>
+        <button id="restart-game" type="button">Restart</button>
         </div>
         <script>
             username_check_url = "{{ url_for('check_username') }}"
             password_check_url = "{{ url_for('password_verify') }}"
         </script>
+        <script>
+            sessionID_url = "{{ url_for('find_sessionID')}}"
+            score_url="{{ url_for('score')}}"
+            scoreboard_url="{{ url_for('scoreboard')}}"
+        </script>
         <script src="{{ url_for('static', filename='index.js') }}"></script>
+        <script src="{{ url_for('static', filename='game.js') }}"></script>
     </body>
 </html>
 
