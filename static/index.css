@@ -1,17 +1,41 @@
-@import url('https://fonts.googleapis.com/css2?family=Miranda+Sans:ital,wght@0,400..700;1,400..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bitcount+Grid+Double:wght@100..900&display=swap');
 
+.snaketext{
+    font-family: "Bitcount Grid Double", system-ui;
+    font-size: 4rem;
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-style: normal;
+    font-variation-settings:
+        "slnt" 0,
+        "CRSV" 0.5,
+        "ELSH" 0,
+        "ELXP" 0;
+}
+
+.snakesubtext{
+    font-family: "Bitcount Grid Double", system-ui;
+    font-size: 2rem;
+    font-optical-sizing: auto;
+    font-weight: 300;
+    font-style: normal;
+    font-variation-settings:
+        "slnt" 0,
+        "CRSV" 0.5,
+        "ELSH" 0,
+        "ELXP" 0;
+}
 
 .mytext {
-  font-family: "Miranda Sans", sans-serif;
+  font-family: "Space Grotesk", sans-serif;
   font-optical-sizing: auto;
   font-weight: 400;
   font-style: normal;
 }
-
-
-
-button {
-    margin: 5px;
+body {
+    background-image: url("bg.jpg");
+    background-size: cover;
 }
 
 input {
@@ -19,11 +43,26 @@ input {
     border: 1px solid #053e80;
 }
 
+#title {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    line-height: 0.9;
+}
+
+#subtitle {
+    padding-top: 0;
+    margin-top: 0;
+}
+
 #username-label {
     margin-top: 10px;
 }
 
-#login {
+#game-header {
+    margin-top: 1%;
+}
+
+#login-box {
     background-color: #b1f6fa;
     width: 50%;
     display: flex;
@@ -31,7 +70,7 @@ input {
     align-items: center;
     align-self: center;
     margin: auto;
-    margin-top: 200px;
+    margin-top: 5%;
     border-radius: 10px;
     border: 1.5px solid black;
 }
@@ -42,6 +81,7 @@ input {
 }
 
 #password-box {
+    display: flex;
     flex-direction: column;
     align-items: center;
 }
@@ -60,10 +100,10 @@ input {
     display: block;
     position: fixed;
     z-index: 1000;
-    top: 25%;
+    top: 30%;
     left: 50%;
     transform: translateX(-50%);
-    width: 40%;
+    width: 60%;
     background-color: rgba(0, 0, 0, 0.5);
     background-color: #fefefe;
     margin: auto;
@@ -74,31 +114,69 @@ input {
     align-items: center;
 }
 
-/*
+#canvases {
+    position: relative;
+    width: 600px;
+    height: 600px;
+}
 #snake-canvas {
     position: absolute;
-    display: block;
-    z-index: 2;
-    padding-left: 0;
-    padding-right: 0;
-    margin-left: 25%;
+    top: 200px;
+    left: 200px;
+    z-index: 3;
 }
 #power-canvas {
     position: absolute;
-    display: block;
-    z-index: 1;
-    padding-left: 0;
-    padding-right: 0;
-    margin-left: 25%;
+    top: 200px;
+    left: 200px;
+    z-index: 2;
 }
 #grid-canvas {
     position: absolute;
+    top: 200px;
+    left: 200px;
+    z-index: 1;
+}
+#game-top {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    align-items: flex-start;
+}
+#game {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+#current-score{
+    top: 25%;
+}
+
+.current-score {
+    display: table-cell;
+    padding-right: 20px;
+}
+
+#score {
     display: block;
-    z-index: 0;
-    padding-left: 0;
-    padding-right: 0;
-    margin-left: 25%;
-}*/
+    position: fixed;
+    z-index: 1000;
+    top: 30%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60%;
+    background-color: rgba(0, 0, 0, 0.5);
+    background-color: #fefefe;
+    margin: auto;
+    padding: 10px;
+    overflow: auto;
+    border: 1px solid black;
+    justify-content: center;
+    align-items: center;
+}
+
 #canvases {
     position: relative;
     width: 600px;
