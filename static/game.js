@@ -93,10 +93,8 @@ class chocolatepower extends power{
         super("chocolate",time_left)
     }
     apply(){
-        if(state.powers.chocolate.time>config.time.chocolate.duration){
-                state.game.fpsInterval=config.time.defaultFPSinterval/config.time.chocolate.multiplier
-            }
-            state.powers.chocolate.time=config.time.chocolate.duration
+        state.game.fpsInterval=config.time.defaultFPSinterval/config.time.chocolate.multiplier
+        state.powers.chocolate.time=config.time.chocolate.duration
     }
 }
 class shawarmapower extends power{
@@ -116,7 +114,6 @@ class messfoodpower extends power{
         if(state.snake.body.length>3 && timeimmune==2*config.time.immunity.duration){
                 state.snake.body.pop()
             }
-        state.powers.powerdowncount--
     }
     remove(){
         console.log('a')
@@ -133,12 +130,10 @@ const config={
         defaultFPSinterval:100,
         chocolate:{
             duration:25,
-            multiplier:1.5,
-            inactive:2*this.duration    
+            multiplier:1.5
         },
         immunity:{
-            duration:20,
-            inactive:2*this.duration
+            duration:20
         },
         poweruptime:200,
         powerdowntime:100
@@ -264,33 +259,33 @@ let state={
 //let nextcoords = [[X,Y]];--->state.snake.nextcoords
 //let change = config.snake.defchange
 
-let turnbuffer = ['U'];
+//let turnbuffer = ['U'];
 //let directions={1:{0:"up",2:"down"},0:{1:"left"},2:{1:"right"}}
-let started = false;
-let fpsInterval;
+//let started = false;
+//let fpsInterval;
 let scores={}
 //let timeimmunemax=20
 //let timeforchocmax=25
-let timeforchoc=2*config.time.chocolate.duration
-let timeimmune=2*config.time.immunity.duration
-let tail
+//let timeforchoc=2*config.time.chocolate.duration
+//let timeimmune=2*config.time.immunity.duration
+//let tail
 //let poweruptime=200
 //let powerdowntime=100
-let powersRn=[]
+/*let powersRn=[]
 let totaltime=0
 let totaltimeimmune=0
 let speduptime=0
 let timestamp
 let username
 let causeofdeath
-//let powerdownrn=0
+//let powerdownrn=0*/
 scores.maxscore=0
-let tailposrn=0
+/*let tailposrn=0
 let bonus=0
-let t0,t1
+let t0,t1*/
 //let weights=[20,10,3,2,5]
 //let Fruits=["apple","orange","pineapple","watermelon","dragonfruit"]
-let fruitstage=1
+//let fruitstage=1
 //let colorofpower={"apple":images.apple,"orange":images.orange,"pineapple":images.pineapple,"watermelon":images.watermelon,"dragonfruit":images.dragonfruit,"milkshake":images.milkshake,"chocolate":images.chocolate,"shawarma":images.shawarma,"messfood":images.messfood}
 function drawgrid(){
     gridCtx.clearRect(0,0,gridCanvas.width,gridCanvas.height);
@@ -468,7 +463,7 @@ function outofbounds1(coord){
     return false
 }
 function outofbounds2(xcoord,ycoord){
-    if(outofbounds1(xcoord)>=0 && outofbounds1(ycoord)){
+    if(outofbounds1(xcoord) && outofbounds1(ycoord)){
         return true
     }
     return false
@@ -549,9 +544,11 @@ function power(name,time_left){
 function powers() {
     let numberofpowers=state.powers.powersOnBoard.length
     for(let i=0;i<2-numberofpowers;i++){
+        console.log('came')
         let keys=Object.keys(config.powers.weights)
         let total=keys.reduce((sum,k)=>sum+config.powers.weights[k],0)
         let r=Math.random()*(total-state.powers.powerdowncount*5)
+        console.log(r)
         for(let k of keys){
             if(r<config.powers.weights[k]){
                 state.powers.powersOnBoard.push(new config.powers.classes[k]())
@@ -559,6 +556,7 @@ function powers() {
                 break
             }
             else{
+                console.log(k)
                 r-=config.powers.weights[k]
             }
         }
@@ -583,14 +581,14 @@ async function showscore() {
     //scores.maxscore=prevscore.maxscore
 }
 function scorecalc() {
-    scores.time=timestamp
+    /*scores.time=timestamp
     scores.sessionID=sessionID
     scores.username=username
     scores.score=state.snake.body.length
     scores.cause=causeofdeath
     scores.duration=totaltime
     scores.timeimmune=totaltimeimmune
-    scores.speduptime=speduptime
+    scores.speduptime=speduptime*/
     cancelAnimationFrame(alpha)
     console.log(scores)
     document.getElementById('score').style.display=''
@@ -679,12 +677,12 @@ function animate() {
             }
         }
     }
-    if (elapsed > fpsInterval) {
+    if (elapsed > state.game.fpsInterval) {
        // console.log(state.snake.turnbuffer)
         //console.log(state.snake.nextcoords)
         //console.log(state.snake.direction)
-        totaltime++;
-        then = now - elapsed%fpsInterval;
+        state.score.duration.survived++;
+        then = now - elapsed%state.game.fpsInterval;
         
         if (state.snake.turnbuffer.length > 1) {
             state.snake.turnbuffer.splice(0,1);
@@ -772,9 +770,9 @@ function animate() {
         }
     }
     scores.score=state.snake.body.length
-    scores.duration=Math.floor(totaltime*fpsInterval/1000)
-    scores.timeimmune=totaltimeimmune
-    scores.speduptime=speduptime
+    scores.duration=Math.floor(state.score.duration.survived*state.game.fpsInterval/1000)
+    scores.timeimmune=state.score.duration.immune
+    scores.speduptime=state.score.duration.spedup
     
 }
 
@@ -847,8 +845,8 @@ document.addEventListener('keydown',(event)=> {
             if (!state.game.started) {
                 timestamp=new Date(Date.now()).toISOString().replace('T','_').slice(0,19)
                 state.game.started = true;
-                state.snake.turnbuffer.push['L'];
-                state.snake.nextcoords.push[[-1,0]];
+                state.snake.turnbuffer.push('L');
+                state.snake.nextcoords.push([-1,0]);
                 startanimate();
             }
             /*if (X==0 && Y == -1) {
@@ -871,8 +869,8 @@ document.addEventListener('keydown',(event)=> {
             if (!state.game.started) {
                 timestamp=new Date(Date.now()).toISOString().replace('T','_').slice(0,19)
                 state.game.started = true;
-                state.snake.turnbuffer.push['R'];
-                state.snake.nextcoords.push[[1,0]];
+                state.snake.turnbuffer.push('R');
+                state.snake.nextcoords.push([1,0]);
                 startanimate();
             }
             /*if (Y == -1 && X==0) {
@@ -893,7 +891,7 @@ document.addEventListener('keydown',(event)=> {
     setTimeout(()=>{
         locked=false;
         console.log('aaa')
-    },fpsInterval)
+    },state.game.fpsInterval)
 })
 
 
