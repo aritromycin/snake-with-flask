@@ -13,7 +13,7 @@ fetch(`${sessionID_url}`,{
 .then(data => {
     sessionID='S'+(Number(data.sessionID)+1)
 });
-
+/*
 const imagepaths={
     snake_head_down:"static/snake-head-down.png",
     snake_head_up:"static/snake-head-up.png",
@@ -46,93 +46,208 @@ const imagepaths={
     pineapple:"static/pineapple.png",
     watermelon:"static/watermelon.png",
     dragonfruit:"static/dragonfruit.png",
-}
-const images={}
-const loaded={}
-let nloaded=0
-for(let key in imagepaths){
-    images[key]=new Image()
-    images[key].src=imagepaths[key];
-    loaded[key]=false
-    images[key].onload=()=>{
-        loaded[key]=true
-        nloaded++;
-        if(nloaded==Object.keys(imagepaths).length){
-            first()
-        }
+}*/
+class power{
+    constructor(name,time_left=poweruptime){
+        this.name=name
+        this.time_left=time_left
+        let free=getfree()
+        let idx=free[Math.floor(Math.random()*free.length)]
+        this.X=idx.split(',').map(Number)[0]
+        this.Y=idx.split(',').map(Number)[1]
+        this.x=(this.X)*30
+        this.y=(this.Y)*30
+        this.img=colorofpower[this.name]
+    }
+    make(){
+        powerCtx.drawImage(this.img,this.x,this.y)
+    }
+    remove(){
+        console.log("a")
     }
 }
-let defcoordlist=[[10,10],[10,11],[10,12]]
-let coordlist=[...defcoordlist]
-let defX=0,defY=-1,defchange="",deffps=100;
-let X = defX;
-let Y = defY;
-let nextcoords = [[X,Y]];
-let change = defchange;
-let turnbuffer = [];
-let directions={1:{0:"up",2:"down"},0:{1:"left"},2:{1:"right"}}
-
-function drawgrid(){
-    gridCtx.clearRect(0,0,gridCanvas.width,gridCanvas.height);
-    for (let i=0; i <=600; i+=30) {
-        gridCtx.beginPath()
-        gridCtx.moveTo(0,i)
-        gridCtx.lineTo(600,i)
-        gridCtx.stroke();
+class fruitpower extends power{
+    constructor(time_left){
+        super(fruit(),time_left)
     }
-    for (let i=0; i <=600; i+=30) {
-        gridCtx.beginPath()
-        gridCtx.moveTo(i,0)
-        gridCtx.lineTo(i,600)
-        gridCtx.stroke();
+    apply(){
+        coordlist.push([tail[0],tail[1]])
     }
 }
-function first(){
-    bonus=0
-    coordlist=[...defcoordlist]
-    scores.score=coordlist.length
-    scores.duration=0
-    scores.timeimmune=0
-    scores.speduptime=0
-    started=false
-    fruitstage=1
-    X=defX
-    Y=defY
-    change=defchange
-    fpsInterval=deffps
-    totaltime=0
-    totaltimeimmune=0
-    speduptime=0
-    document.getElementById("length").innerText=scores.score
-    document.getElementById("max-score").innerText=scores.maxscore
-    document.getElementById("duration").innerText=scores.duration
-    turnbuffer.splice(0,turnbuffer.length)
-    powersRn.splice(0,powersRn.length)
-    snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height);
-    powerCtx.clearRect(0,0,powerCanvas.width,powerCanvas.height);
-    drawgrid()
-    for (i in coordlist) {
-        if (i == 0) {
-            snakeCtx.drawImage(images.snake_head_up,30*coordlist[i][0],30*coordlist[i][1]);
-        }
-        else if(i<coordlist.length-1){
-            snakeCtx.drawImage(images.body_ver,30*coordlist[i][0],30*coordlist[i][1]);
+class milkshakepower extends power{
+    constructor(time_left){
+        super("milkshake",time_left)
+    }
+    apply(){
+        [t0,t1]=tailposrn
+        coordlist.push([tail[0],tail[1]])
+        if((tail[0]-t0)*(19-tail[0]+t0)>=0 && (tail[1]-t1)*(19-tail[1]+t1)>=0){
+            coordlist.push([tail[0]-t0,tail[1]-t1])
         }
         else{
-            snakeCtx.drawImage(images.tail_up,30*coordlist[i][0],30*coordlist[i][1]);
-        }        
+            tailgen()
+        }
     }
-    //document.getElementById("score").innerHTML=scores.score
 }
+class chocolatepower extends power{
+    constructor(time_left){
+        super("chocolate",time_left)
+    }
+    apply(){
+        if(timeforchoc>config.time.chocolate.duration){
+                fpsInterval=config.time.defaultFPSinterval/config.time.chocolate.multiplier
+            }
+            timeforchoc=config.time.chocolate.duration
+    }
+}
+class shawarmapower extends power{
+    constructor(time_left){
+        super("shawarma",time_left)
+    }
+    apply(){
+        timeimmune=config.time.immunity.duration
+    }
+}
+class messfoodpower extends power{
+    constructor(){
+        super("messfood",powerdowntime)
+        powerdownrn++
+    }
+    apply(){
+        if(coordlist.length>3 && timeimmune==2*config.time.immunity.duration){
+                coordlist.pop()
+            }
+        powerdownrn--
+    }
+    remove(){
+        powerdownrn--
+    }
+}
+const config={
+    board:{
+        width:20,
+        height:20,
+        cellsize:30
+    },
+    time:{
+        defaultFPSinterval:100,
+        chocolate:{
+            duration:25,
+            multiplier:1.5},
+        immunity:{
+            duration:20
+        },
+        poweruptime:200,
+        powerdowntime:100
+    },
+    powers:{
+        maxpowersatonce:2,
+        classes:{
+            fruit:fruitpower,
+            milkshake:milkshakepower,
+            chocolate:chocolatepower,
+            shawarma:shawarmapower,
+            messfood:messfoodpower
+        },
+        weights:{
+            fruit:20,
+            milkshake:10,
+            chocolate:3,
+            shawarma:2,
+            messfood:5
+        }
+    },
+    snake:{
+        initialBody:[[10,10],[10,11],[10,12]],
+        initialDirection:[0,-1],
+        defchange:'',
+    },
+    fruit:{
+        Fruits:["apple","orange","pineapple","watermelon","dragonfruit"]
+    },
+    imagepaths:{
+        snake_head_down:"static/snake-head-down.png",
+        snake_head_up:"static/snake-head-up.png",
+        snake_head_left:"static/snake-head-left.png",
+        snake_head_right:"static/snake-head-right.png",
+        snake_head_UL:"static/snake-head-UL.png",
+        snake_head_UR:"static/snake-head-UR.png",
+        snake_head_DL:"static/snake-head-DL.png",
+        snake_head_DR:"static/snake-head-DR.png",
+        snake_head_LU:"static/snake-head-LU.png",
+        snake_head_RU:"static/snake-head-RU.png",
+        snake_head_LD:"static/snake-head-LD.png",
+        snake_head_RD:"static/snake-head-RD.png",
+        corner_UL_RD:"static/corner-UL-RD.png",
+        corner_UR_LD:"static/corner-UR-LD.png",
+        corner_DL_RU:"static/corner-DL-RU.png",
+        corner_DR_LU:"static/corner-DR-LU.png",
+        body_hor:"static/body-hor.png",
+        body_ver:"static/body-ver.png",
+        tail_down:"static/tail-down.png",
+        tail_left:"static/tail-left.png",
+        tail_right:"static/tail-right.png",
+        tail_up:"static/tail-up.png",
+        apple:"static/apple.png",
+        milkshake:"static/milkshake.png",
+        shawarma:"static/shawarma.png",
+        chocolate:"static/chocolate.png",
+        messfood:"static/messfood.png",
+        orange:"static/orange.png",
+        pineapple:"static/pineapple.png",
+        watermelon:"static/watermelon.png",
+        dragonfruit:"static/dragonfruit.png",
+    }
+}
+function loadImages(paths,onComplete){
+    const images={}
+    const loaded={}
+    let nloaded=0
+    for(let key in paths){
+        images[key]=new Image()
+        images[key].src=paths[key];
+        loaded[key]=false
+        images[key].onload=()=>{
+            loaded[key]=true
+            nloaded++;
+            if(nloaded==Object.keys(paths).length){
+                onComplete()
+            }
+        }
+    }
+    return images
+}
+let Images=loadImages(config.imagepaths,first)
+let state={
+    snake:{
+        body:[]
+    }
+}
+//let defcoordlist=[[10,10],[10,11],[10,12]]
+let coordlist=config.snake.initialBody.map(a=>{return [...a]})
+//let defX=0,defY=-1,defchange="",deffps=100;
+let X = config.snake.initialDirection[0];
+let Y = config.snake.initialDirection[1];
+let nextcoords = [[X,Y]];
+let change = config.snake.defchange
 
+let turnbuffer = [];
+let directions={"0,-1":"up",
+    "0,1":"down",
+    "-1,0":"left",
+    "1,0":"right"
+}
+//let directions={1:{0:"up",2:"down"},0:{1:"left"},2:{1:"right"}}
+let started = false;
+let fpsInterval;
 let scores={}
-let timeimmunemax=20
-let timeforchocmax=25
-let timeforchoc=2*timeforchocmax
-let timeimmune=2*timeimmunemax
+//let timeimmunemax=20
+//let timeforchocmax=25
+let timeforchoc=2*config.time.chocolate.duration
+let timeimmune=2*config.time.immunity.duration
 let tail
-let poweruptime=200
-let powerdowntime=100
+//let poweruptime=200
+//let powerdowntime=100
 let powersRn=[]
 let totaltime=0
 let totaltimeimmune=0
@@ -145,12 +260,111 @@ scores.maxscore=0
 let tailposrn=0
 let bonus=0
 let t0,t1
-
-let powerArray=[fruitpower,milkshakepower,chocolatepower,shawarmapower,messfoodpower]
-let weights=[20,10,3,2,5]
-let Fruits=["apple","orange","pineapple","watermelon","dragonfruit"]
+//let weights=[20,10,3,2,5]
+//let Fruits=["apple","orange","pineapple","watermelon","dragonfruit"]
 let fruitstage=1
-let colorofpower={"apple":images.apple,"orange":images.orange,"pineapple":images.pineapple,"watermelon":images.watermelon,"dragonfruit":images.dragonfruit,"milkshake":images.milkshake,"chocolate":images.chocolate,"shawarma":images.shawarma,"messfood":images.messfood}
+//let colorofpower={"apple":images.apple,"orange":images.orange,"pineapple":images.pineapple,"watermelon":images.watermelon,"dragonfruit":images.dragonfruit,"milkshake":images.milkshake,"chocolate":images.chocolate,"shawarma":images.shawarma,"messfood":images.messfood}
+
+function drawgrid(){
+    gridCtx.clearRect(0,0,gridCanvas.width,gridCanvas.height);
+    gridCtx.beginPath();
+    gridCtx.fillStyle = "#c0edab"
+    gridCtx.roundRect(0,0,600,600,10);
+    gridCtx.fill();
+    gridCtx.strokeStyle = "#0a6b1a"
+    for (let i=0; i <=600; i+=30) {
+        gridCtx.beginPath()
+        if (i!=0 && i!=600) {
+            gridCtx.lineWidth = 0.4;
+            
+            gridCtx.moveTo(0,i)
+            gridCtx.lineTo(600,i)
+        }
+        else if (i == 0) {
+            gridCtx.lineWidth = 2;
+            gridCtx.moveTo(10,1)
+            gridCtx.lineTo(590,1)
+        }
+        else if (i == 600) {
+            gridCtx.lineWidth = 2;
+            gridCtx.moveTo(10,599)
+            gridCtx.lineTo(590,599)
+        }
+        gridCtx.stroke();
+    }
+    for (let i=0; i <=600; i+=30) {
+        gridCtx.beginPath()
+        if (i!=0 && i!=600) {
+            gridCtx.lineWidth = 0.4;
+            gridCtx.moveTo(i,0)
+            gridCtx.lineTo(i,600)
+        }
+        else if (i == 0) {
+            gridCtx.lineWidth = 2;
+            gridCtx.moveTo(1,10)
+            gridCtx.lineTo(1,590)
+        }
+        else if (i == 600) {
+            gridCtx.lineWidth = 2;
+            gridCtx.moveTo(599,10)
+            gridCtx.lineTo(599,590)
+        }
+        gridCtx.stroke();
+    }
+    gridCtx.lineWidth = 2;
+    gridCtx.beginPath();
+    gridCtx.arc(10,10,9,Math.PI,1.5*Math.PI);
+    gridCtx.stroke();
+    gridCtx.beginPath();
+    gridCtx.arc(10,590,9,0.5*Math.PI,Math.PI);
+    gridCtx.stroke();
+    gridCtx.beginPath();
+    gridCtx.arc(590,590,9,0,0.5*Math.PI);
+    gridCtx.stroke();
+    gridCtx.beginPath();
+    gridCtx.arc(590,10,9,1.5*Math.PI,2*Math.PI)
+    gridCtx.stroke();
+}
+function first(){
+    bonus=0
+    coordlist=config.snake.initialBody.map(a=>{return [...a]})
+    //console.log(coordlist)
+    scores.score=coordlist.length
+    scores.duration=0
+    scores.timeimmune=0
+    scores.speduptime=0
+    started=false
+    fruitstage=fruitstage
+    X=config.snake.initialDirection[0]
+    Y=config.snake.initialDirection[1]
+    change=config.snake.defchange
+    turnbuffer=[]
+    nextcoords=[[X,Y]]
+    //console.log(nextcoords)
+    fpsInterval=config.time.defaultFPSinterval
+    totaltime=0
+    totaltimeimmune=0
+    speduptime=0
+    document.getElementById("length").innerText=scores.score
+    document.getElementById("max-score").innerText=scores.maxscore
+    document.getElementById("duration").innerText=scores.duration
+    powersRn.splice(0,powersRn.length)
+    snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height);
+    powerCtx.clearRect(0,0,powerCanvas.width,powerCanvas.height);
+    drawgrid()
+    for (i in coordlist) {
+        if (i == 0) {
+            snakeCtx.drawImage(Images.snake_head_up,30*coordlist[i][0],30*coordlist[i][1]);
+        }
+        else if(i<coordlist.length-1){
+            snakeCtx.drawImage(Images.body_ver,30*coordlist[i][0],30*coordlist[i][1]);
+        }
+        else{
+            snakeCtx.drawImage(Images.tail_up,30*coordlist[i][0],30*coordlist[i][1]);
+        }        
+    }
+    //document.getElementById("score").innerHTML=scores.score
+}
 
 function fruitweights(){
     return [fruitstage,Math.max(fruitstage-1,0),Math.max(fruitstage-2,0),Math.max(fruitstage-3,0),Math.max(fruitstage-4,0)]
@@ -177,7 +391,7 @@ function fruit(){
     else{
         fn=Math.floor(Math.random()*5)
     }    
-    return Fruits[fn]
+    return config.fruit.Fruits[fn]
 }
 
 function getfree(){
@@ -281,97 +495,23 @@ function power(name,time_left){
         }
     }
 }*/
-class power{
-    constructor(name,time_left=poweruptime){
-        this.name=name
-        this.time_left=time_left
-        let free=getfree()
-        let idx=free[Math.floor(Math.random()*free.length)]
-        this.X=idx.split(',').map(Number)[0]
-        this.Y=idx.split(',').map(Number)[1]
-        this.x=(this.X)*30
-        this.y=(this.Y)*30
-        this.img=colorofpower[this.name]
-    }
-    make(){
-        powerCtx.drawImage(this.img,this.x,this.y)
-    }
-}
-class fruitpower extends power{
-    constructor(time_left){
-        super(fruit(),time_left)
-    }
-    apply(){
-        coordlist.push([tail[0],tail[1]])
-    }
-}
-class milkshakepower extends power{
-    constructor(time_left){
-        super("milkshake",time_left)
-    }
-    apply(){
-        [t0,t1]=tailposrn
-        coordlist.push([tail[0],tail[1]])
-        if((tail[0]-t0)*(19-tail[0]+t0)>=0 && (tail[1]-t1)*(19-tail[1]+t1)>=0){
-            coordlist.push([tail[0]-t0,tail[1]-t1])
-        }
-        else{
-            tailgen()
-        }
-    }
-}
-class chocolatepower extends power{
-    constructor(time_left){
-        super("chocolate",time_left)
-    }
-    apply(){
-        if(timeforchoc>timeforchocmax){
-                fpsInterval=deffps/1.5
-            }
-            timeforchoc=timeforchocmax
-    }
-}
-class shawarmapower extends power{
-    constructor(time_left){
-        super("shawarma",time_left)
-    }
-    apply(){
-        timeimmune=timeimmunemax
-    }
-}
-class messfoodpower extends power{
-    constructor(){
-        super("messfood",powerdowntime)
-        powerdownrn++
-    }
-    apply(){
-        if(coordlist.length>3 && timeimmune==2*timeimmunemax){
-                coordlist.pop()
-            }
-        powerdownrn--
-    }
-    remove(){
-        powerdownrn--
-    }
-}
+//let powerArray=[fruitpower,milkshakepower,chocolatepower,shawarmapower,messfoodpower]
+
 function powers() {
     let np=powersRn.length
     for(let i=0;i<2-np;i++){
-        let total=weights.reduce((w1,w2)=>w1+w2,0)
+        let keys=Object.keys(config.powers.weights)
+        let total=keys.reduce((sum,k)=>sum+config.powers.weights[k],0)
         let r=Math.random()*(total-powerdownrn*5)
-        let pn
-        for(let wi=0;wi<weights.length;wi++){
-            if(r<weights[wi]){
-                pn=wi
+        for(let k in keys){
+            if(r<config.powers.weights[k]){
+                powersRn.push(new config.powers.classes[k]())
                 break
             }
             else{
-                r=r-weights[wi]
+                r-=config.powers.weights[k]
             }
         }
-        powersRn.push(new powerArray[pn]())
-        total=null
-        r=null
     }
 }
 async function showscore() {
@@ -405,7 +545,10 @@ function scorecalc() {
 function animate() {
     
     alpha=window.requestAnimationFrame(animate);
-
+    if(powersRn.length==0){
+        powers()
+    }
+    //console.log(coordlist)
     now = Date.now();
     elapsed = now - then;
     document.getElementById("length").innerText=scores.score
@@ -419,95 +562,98 @@ function animate() {
         let next=coordlist[i+1]
         if (i == 0) {
             if(turnbuffer.length>1){
-                console.log("snake_head_"+turnbuffer[0]+turnbuffer[1])
-                snakeCtx.drawImage(images["snake_head_"+turnbuffer[0]+turnbuffer[1]],30*curr[0]-(turnbuffer[1]=="L"? 10:0),30*curr[1]-(turnbuffer[1]=="U"? 10:0))}
+                //console.log("snake_head_"+turnbuffer[0]+turnbuffer[1])
+                snakeCtx.drawImage(Images["snake_head_"+turnbuffer[0]+turnbuffer[1]],30*curr[0]-(turnbuffer[1]=="L"? 10:0),30*curr[1]-(turnbuffer[1]=="U"? 10:0))}
             else {
-                console.log("snake_head_"+directions[X+1][Y+1])
-                snakeCtx.drawImage(images["snake_head_"+directions[X+1][Y+1]],30*curr[0],30*curr[1])
+                //console.log(X,Y,X+","+Y,directions)
+                //console.log("snake_head_"+directions[X+','+Y])
+                snakeCtx.drawImage(Images["snake_head_"+directions[X+','+Y]],30*curr[0],30*curr[1])
             }
             
         }
         else if (i < coordlist.length-1){
-            if (loaded.body_ver && curr[0] == prev[0] && curr[0] == next[0]) {
-                snakeCtx.drawImage(images.body_ver,30*curr[0],30*curr[1]);
+            if (curr[0] == prev[0] && curr[0] == next[0]) {
+                snakeCtx.drawImage(Images.body_ver,30*curr[0],30*curr[1]);
             }
-            else if (loaded.body_hor && curr[1] == prev[1] && curr[1] == next[1]) {
-                snakeCtx.drawImage(images.body_hor,30*curr[0],30*curr[1]);
+            else if (curr[1] == prev[1] && curr[1] == next[1]) {
+                snakeCtx.drawImage(Images.body_hor,30*curr[0],30*curr[1]);
             }
             else if (curr[1] == prev[1] && curr[0] == next[0]) {
-                if (loaded.corner_UR_LD && curr[0] < prev[0] && curr[1] < next[1]) {
-                    snakeCtx.drawImage(images.corner_UR_LD,30*curr[0],30*curr[1]);
+                if ((((curr[0] < prev[0] && !(curr[0] == 0 && prev[0] == 19)) || (curr[0]==19 && prev[0] == 0)) && ((curr[1] < next[1] && !(curr[1] == 0 && next[1] == 19)) || (curr[1]==19 && next[1] == 0)))) {
+                    snakeCtx.drawImage(Images.corner_UR_LD,30*curr[0],30*curr[1]);
                 }
-                else if (loaded.corner_DR_LU && curr[0] < prev[0] && curr[1] > next[1]) {
-                    snakeCtx.drawImage(images.corner_DR_LU,30*curr[0],30*curr[1]);
+                else if ((((curr[0] < prev[0] && !(curr[0] == 0 && prev[0] == 19)) || (curr[0]==19 && prev[0] == 0)) && ((curr[1] > next[1] && !(curr[1] == 19 && next[1] == 0)) || (curr[1]==0 && next[1] == 19)))) {
+                    snakeCtx.drawImage(Images.corner_DR_LU,30*curr[0],30*curr[1]);
                 }
-                else if (loaded.corner_UL_RD && curr[0] > prev[0] && curr[1] < next[1]) {
-                    snakeCtx.drawImage(images.corner_UL_RD,30*curr[0],30*curr[1]);
+                else if ((((curr[0] > prev[0] && !(curr[0] == 19 && prev[0] == 0)) || (curr[0]==0 && prev[0] == 19)) && ((curr[1] < next[1] && !(curr[1] == 0 && next[1] == 19)) || (curr[1]==19 && next[1] == 0)))) {
+                    snakeCtx.drawImage(Images.corner_UL_RD,30*curr[0],30*curr[1]);
                 }
-                else if (loaded.corner_DL_RU && curr[0] > prev[0] && curr[1] > next[1]) {
-                    snakeCtx.drawImage(images.corner_DL_RU,30*curr[0],30*curr[1]);
+                else if ((((curr[0] > prev[0] && !(curr[0] == 19 && prev[0] == 0)) || (curr[0]==0 && prev[0] == 19)) && ((curr[1] > next[1] && !(curr[1] == 19 && next[1] == 0)) || (curr[1]==0 && next[1] == 19)))) {
+                    snakeCtx.drawImage(Images.corner_DL_RU,30*curr[0],30*curr[1]);
                 }
             }
-            else if (loaded.corner_UR_LD && curr[0] == prev[0] && curr[1] == next[1]) {
-                if (curr[1] < prev[1] && curr[0] < next[0]) {
-                    snakeCtx.drawImage(images.corner_UR_LD,30*curr[0],30*curr[1]);
+            else if (curr[0] == prev[0] && curr[1] == next[1]) {
+                if ((((curr[1] < prev[1] && !(curr[1] == 0 && prev[1] == 19)) || (curr[1]==19 && prev[1] == 0)) && ((curr[0] < next[0] && !(curr[0] == 0 && next[0] == 19)) || (curr[0]==19 && next[0] == 0)))) {
+                    snakeCtx.drawImage(Images.corner_UR_LD,30*curr[0],30*curr[1]);
                 }
-                else if (loaded.corner_DR_LU && curr[1] > prev[1] && curr[0] < next[0]) {
-                    snakeCtx.drawImage(images.corner_DR_LU,30*curr[0],30*curr[1]);
+                else if ((((curr[1] > prev[1] && !(curr[1] == 19 && prev[1] == 0)) || (curr[1]==0 && prev[1] == 19)) && ((curr[0] < next[0] && !(curr[0] == 0 && next[0] == 19)) || (curr[0]==19 && next[0] == 0)))) {
+                    snakeCtx.drawImage(Images.corner_DR_LU,30*curr[0],30*curr[1]);
                 }
-                else if (loaded.corner_UL_RD && curr[1] < prev[1] && curr[0] > next[0]) {
-                    snakeCtx.drawImage(images.corner_UL_RD,30*curr[0],30*curr[1]);
+                else if ((((curr[1] < prev[1] && !(curr[1] == 0 && prev[1] == 19)) || (curr[1]==19 && prev[1] == 0)) && ((curr[0] > next[0] && !(curr[0] == 19 && next[0] == 0)) || (curr[0]==0 && next[0] == 19)))) {
+                    snakeCtx.drawImage(Images.corner_UL_RD,30*curr[0],30*curr[1]);
                 }
-                else if (loaded.corner_DL_RU && curr[1] > prev[1] && curr[0] > next[0]) {
-                    snakeCtx.drawImage(images.corner_DL_RU,30*curr[0],30*curr[1]);
+                else if ((((curr[1] > prev[1] && !(curr[1] == 19 && prev[1] == 0)) || (curr[1]==0 && prev[1] == 19)) && ((curr[0] > next[0] && !(curr[0] == 19 && next[0] == 0)) || (curr[0]==0 && next[0] == 19)))) {
+                    snakeCtx.drawImage(Images.corner_DL_RU,30*curr[0],30*curr[1]);
                 }
             }
         }
         else {
-            if (loaded.tail_down && ((curr[1] < prev[1] && !(curr[1] == 0 && prev[1] == 19)) || (curr[1]==19 && prev[1] == 0))) {
-                snakeCtx.drawImage(images.tail_down,30*curr[0],30*curr[1]);
+            if (((curr[1] < prev[1] && !(curr[1] == 0 && prev[1] == 19)) || (curr[1]==19 && prev[1] == 0))) {
+                snakeCtx.drawImage(Images.tail_down,30*curr[0],30*curr[1]);
                 tailposrn=[0,1]
             }
-            if (loaded.tail_up && ((curr[1] > prev[1] && !(curr[1] == 19 && prev[1] == 0)) || (curr[1]==0 && prev[1] == 19))) {
-                snakeCtx.drawImage(images.tail_up,30*curr[0],30*curr[1]);
+            if (((curr[1] > prev[1] && !(curr[1] == 19 && prev[1] == 0)) || (curr[1]==0 && prev[1] == 19))) {
+                snakeCtx.drawImage(Images.tail_up,30*curr[0],30*curr[1]);
                 tailposrn=[0,-1]
             }
-            if (loaded.tail_left && ((curr[0] > prev[0] && !(curr[0] == 19 && prev[0] == 0)) || (curr[0]==0 && prev[0] == 19))) {
-                snakeCtx.drawImage(images.tail_left,30*curr[0],30*curr[1]);
+            if (((curr[0] > prev[0] && !(curr[0] == 19 && prev[0] == 0)) || (curr[0]==0 && prev[0] == 19))) {
+                snakeCtx.drawImage(Images.tail_left,30*curr[0],30*curr[1]);
                 tailposrn=[-1,0]
             }
-            if (loaded.tail_right && ((curr[0] < prev[0] && !(curr[0] == 0 && prev[0] == 19)) || (curr[0]==19 && prev[0] == 0))) {
-                snakeCtx.drawImage(images.tail_right,30*curr[0],30*curr[1]);
+            if (((curr[0] < prev[0] && !(curr[0] == 0 && prev[0] == 19)) || (curr[0]==19 && prev[0] == 0))) {
+                snakeCtx.drawImage(Images.tail_right,30*curr[0],30*curr[1]);
                 tailposrn=[1,0]
             }
         }
     }
     if (elapsed > fpsInterval) {
-        console.log(turnbuffer)
+        //console.log(turnbuffer)
+        //console.log(nextcoords)
+        //console.log(X,Y)
         totaltime++;
         then = now - elapsed%fpsInterval;
         
-        if (turnbuffer.length > 0) {
+        if (turnbuffer.length > 1) {
             turnbuffer.splice(0,1);
         }
         
         for(i=0;i<powersRn.length;i++){
             powersRn[i].time_left--
         }
-        if(timeimmune<=timeimmunemax && timeimmune>0){
+        if(timeimmune<=config.time.immunity.duration && timeimmune>0){
             totaltimeimmune++;
             timeimmune--
         }
         else if(timeimmune==0){
-            timeimmune=2*timeimmunemax
+            timeimmune=2*config.time.immunity.duration
         }
-        if(timeforchoc<=timeforchocmax && timeforchoc>0){
+        if(timeforchoc<=config.time.chocolate.duration && timeforchoc>0){
             speduptime++;
             timeforchoc--
         }
         else if(timeforchoc==0){
-            timeforchoc=2*timeforchocmax
-            fpsInterval=deffps
+            timeforchoc=2*config.time.chocolate.duration
+            fpsInterval=config.time.defaultFPSinterval
         }
         tail=coordlist[coordlist.length-1]
         for (let i = coordlist.length-1; i >= 1; i--) {
@@ -526,7 +672,7 @@ function animate() {
             causeofdeath="self"
             scorecalc()}
         if(head[0]<0||head[0]>=20||head[1]<0||head[1]>=20){
-            if(timeimmune==2*timeimmunemax){
+            if(timeimmune==2*config.time.immunity.duration){
                 causeofdeath="wall"
                 scorecalc()
             }
@@ -580,18 +726,9 @@ function animate() {
 }
 
 
-
-
-
-
-
-let started = false;
-let fpsInterval;
-
-
 function startanimate() {
     username = document.getElementById("username").value;
-    fpsInterval =deffps;
+    fpsInterval =config.time.defaultFPSinterval;
     then = Date.now();
     startTime = then;
     animate();
@@ -613,9 +750,6 @@ document.addEventListener('keydown',(event)=> {
                 started = true;
                 startanimate();
             }
-            if (X == 0) {
-                break;
-            }
             /*if (X == -1 && Y==0) {
                 turnbuffer.push("LU");
             }
@@ -623,10 +757,11 @@ document.addEventListener('keydown',(event)=> {
                 turnbuffer.push("RU");
             }*/
             if(turnbuffer[turnbuffer.length-1]!="D" && turnbuffer[turnbuffer.length-1]!="U"){
-                turnbuffer.push("U")
+                turnbuffer.push("U");
+                nextcoords.push([0,-1]);
             }
             //turnbuffer.push("U")
-            nextcoords.push([0,-1])
+            
             break;
         case 's':
         case 'ArrowDown':
@@ -637,9 +772,6 @@ document.addEventListener('keydown',(event)=> {
             if (document.getElementById('game').style.display == 'none' || document.getElementById('rules-modal').style.display == 'block') {
                 break;
             }
-            if (X == 0) {
-                break;
-            }
             /*if (X == -1 && Y==0) {
                 turnbuffer.push("LD");
             }
@@ -647,10 +779,11 @@ document.addEventListener('keydown',(event)=> {
                 turnbuffer.push("RD");
             }*/
             if(turnbuffer[turnbuffer.length-1]!="U" && turnbuffer[turnbuffer.length-1]!="D"){
-                turnbuffer.push("D")
+                turnbuffer.push("D");
+                nextcoords.push([0,1]);
             }
             //turnbuffer.push("D")
-            nextcoords.push([0,1])
+            
             break;
         case 'a':
         case 'ArrowLeft':
@@ -662,9 +795,6 @@ document.addEventListener('keydown',(event)=> {
                 started = true;
                 startanimate();
             }
-            if (Y == 0) {
-                break;
-            }
             /*if (X==0 && Y == -1) {
                 turnbuffer.push("UL");
             }
@@ -672,10 +802,10 @@ document.addEventListener('keydown',(event)=> {
                 turnbuffer.push("DL");
             }*/
             if(turnbuffer[turnbuffer.length-1]!="R" && turnbuffer[turnbuffer.length-1]!="L"){
-                turnbuffer.push("L")
+                turnbuffer.push("L");
+                nextcoords.push([-1,0]);
             }
             //turnbuffer.push("L")
-            nextcoords.push([-1,0])
             break;
         case 'd':
         case 'ArrowRight':
@@ -687,9 +817,6 @@ document.addEventListener('keydown',(event)=> {
                 started = true;
                 startanimate();
             }
-            if (Y == 0) {
-                break;
-            }
             /*if (Y == -1 && X==0) {
                 turnbuffer.push("UR");
             }
@@ -697,10 +824,11 @@ document.addEventListener('keydown',(event)=> {
                 turnbuffer.push("DR");
             }*/
             if(turnbuffer[turnbuffer.length-1]!="L" && turnbuffer[turnbuffer.length-1]!="R"){
-                turnbuffer.push("R")
+                turnbuffer.push("R");
+                nextcoords.push([1,0]);
             }
             //turnbuffer.push("R")
-            nextcoords.push([1,0])
+            
             break;
     }
     locked=true;
