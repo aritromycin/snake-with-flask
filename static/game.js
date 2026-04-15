@@ -70,6 +70,7 @@ let Y = defY;
 let nextcoords = [[X,Y]];
 let change = defchange;
 let turnbuffer = [];
+let westartin;
 
 let down_loaded = false;
 let left_loaded = false;
@@ -286,11 +287,11 @@ function first(){
     Y=defY
     fpsInterval = deffps;
     change=defchange
-    turnbuffer = []
-    nextcoords = [[X,Y]]
+    turnbuffer = ['U']
+    nextcoords = []
     timeforchoc = 30;
     drawCanvas();
-    for (i of coordlist) {
+    for (let i of coordlist) {
         if (coordlist.indexOf(i) == 0) {
             ctx.drawImage(snake_head_up,30*i[0],30*i[1]);
         }
@@ -418,7 +419,7 @@ function animate() {
     ctx.beginPath();
     ctx.arc(590,10,10,1.5*Math.PI,2*Math.PI)
     ctx.stroke();
-    for (i of coordlist) {
+    for (let i of coordlist) {
         if (coordlist.indexOf(i) == 0) {
             if (turnbuffer.length > 1 && turnbuffer[0] == "U" && turnbuffer[1] == "L") {
                 ctx.drawImage(snake_head_UL,30*i[0]-10,30*i[1]);
@@ -456,7 +457,7 @@ function animate() {
             else if (turnbuffer.length > 1 && turnbuffer[0] == "R" && turnbuffer[1] == "L") {
                 turnbuffer.splice(1,1);
             }
-            else if (turnbuffer.length > 1 && turnbuffer[0] == "U" && turnbuffer[1] == "U") {
+            else if (turnbuffer.length > 1 && turnbuffer[0] == "U" && turnbuffer[1] == "U" && !westartin) {
                 turnbuffer.splice(1,1);
             }
             else if (turnbuffer.length > 1 && turnbuffer[0] == "D" && turnbuffer[1] == "D") {
@@ -540,9 +541,12 @@ function animate() {
         }
     }
     if (elapsed > fpsInterval) {
-        console.log(turnbuffer)
-        console.log(nextcoords)
-        console.log(X,Y)
+        if (westartin) {
+            console.log(turnbuffer)
+            console.log(coordlist[0])
+            console.log(X,Y)
+            console.log(nextcoords[0])
+        }
         totaltime++;
         then = now - elapsed%fpsInterval;
         
@@ -587,6 +591,7 @@ function animate() {
             scorecalc()}
         if(head[0]<0||head[0]>=20||head[1]<0||head[1]>=20){
             if(timeimmune==50){
+                console.log(X,Y)
                 causeofdeath="wall"
                 scorecalc()
             }
@@ -619,6 +624,9 @@ function animate() {
                 powersRn[p].remove(p)
             }
         }
+        if (westartin) {
+            westartin = false;
+        }
     }
     
     
@@ -637,7 +645,8 @@ function startanimate() {
     username = document.getElementById("username").value;
     fpsInterval = deffps;
     then = Date.now();
-    startTime = then;
+    westartin = true;
+    console.log(X,Y)
     animate();
 }
 
@@ -651,38 +660,24 @@ document.addEventListener('keydown',(event)=> {
             if (!started) {
                 timestamp=event.timeStamp
                 started = true;
+                turnbuffer.push("U");
+                nextcoords.push([0,-1]);
                 startanimate();
             }
             if (turnbuffer[turnbuffer.length-1]=="D" || turnbuffer[turnbuffer.length-1]=="U") {
                 break;
             }
-            /*if (X == -1 && Y==0) {
-                turnbuffer.push("LU");
-            }
-            else if (X==1 && Y==0){
-                turnbuffer.push("RU");
-            }*/
             turnbuffer.push("U")
             nextcoords.push([0,-1])
             break;
         case 's':
         case 'ArrowDown':
-            /*if (!started) {
-                started = true;
-                startanimate();
-            }*/
             if (document.getElementById('game').style.display == 'none' || document.getElementById('rules-modal').style.display == 'block') {
                 break;
             }
             if (turnbuffer[turnbuffer.length-1]=="U" || turnbuffer[turnbuffer.length-1]=="D") {
                 break;
             }
-            /*if (X == -1 && Y==0) {
-                turnbuffer.push("LD");
-            }
-            else if (X==1 && Y==0){
-                turnbuffer.push("RD");
-            }*/
             turnbuffer.push("D")
             nextcoords.push([0,1])
             break;
@@ -694,17 +689,13 @@ document.addEventListener('keydown',(event)=> {
             if (!started) {
                 timestamp=event.timeStamp
                 started = true;
+                turnbuffer.push("L");
+                nextcoords.push([-1,0]);
                 startanimate();
             }
             if (turnbuffer[turnbuffer.length-1]=="L" || turnbuffer[turnbuffer.length-1]=="R") {
                 break;
             }
-            /*if (X==0 && Y == -1) {
-                turnbuffer.push("UL");
-            }
-            else if (X==0 && Y==1){
-                turnbuffer.push("DL");
-            }*/
             turnbuffer.push("L")
             nextcoords.push([-1,0])
             break;
@@ -717,17 +708,13 @@ document.addEventListener('keydown',(event)=> {
                 console.log(Date)
                 timestamp=event.timeStamp
                 started = true;
+                turnbuffer.push("R");
+                nextcoords.push([1,0]);
                 startanimate();
             }
             if (turnbuffer[turnbuffer.length-1]=="R" || turnbuffer[turnbuffer.length-1]=="L") {
                 break;
             }
-            /*if (Y == -1 && X==0) {
-                turnbuffer.push("UR");
-            }
-            else if (Y==1 && X==0) {
-                turnbuffer.push("DR");
-            }*/
             turnbuffer.push("R")
             nextcoords.push([1,0])
             break;
