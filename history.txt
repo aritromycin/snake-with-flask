@@ -26,11 +26,3 @@ time,sessionID,username,score,cause,duration,timeimmune,speduptime
 2026-03-24_07:54:23,S1499,ravi,43,wall,234,13,12
 2026-03-24_07:18:39,S9025,bhavesh,44,self,81,11,26
 2026-03-23_21:54:48,S3049,neha,47,self,78,4,10
-2026-04-07_15:08:09,S3050,Bhavesh_Jayanthi,3,wall,23,0,0
-2026-04-15_11:05:07,S3051,Bhavesh_Jayanthi,3,wall,15,0,0
-2026-04-15_11:10:17,S3052,Bhavesh_Jayanthi,3,wall,56,0,0
-2026-04-15_11:10:31,S3052,Bhavesh_Jayanthi,3,wall,20,0,0
-2026-04-15_11:12:23,S3053,Bhavesh_Jayanthi,3,wall,22,0,0
-2026-04-15_11:12:30,S3053,Bhavesh_Jayanthi,3,wall,112,0,0
-2026-04-15_11:19:05,S3053,Bhavesh_Jayanthi,3,wall,102,0,0
-2026-04-15_11:20:09,S3054,Bhavesh_Jayanthi,3,wall,101,0,0
