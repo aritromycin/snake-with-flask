@@ -52,8 +52,9 @@ def find_sessionID():
 @app.route("/score",methods=["POST"])
 def score():
     data=request.get_json()
+    duration=data.get("duration")
     with open("history.txt","a") as f:
-        f.write(f"{data.get("time")},{data.get("sessionID")},{data.get("username")},{data.get("score")},{data.get("cause")},{data.get("duration")},{data.get("timeimmune")},{data.get("speduptime")}\n")
+        f.write(f"{data.get("timestamp")},{data.get("sessionID")},{data.get("username")},{data.get("score")},{data.get("causeofdeath")},{duration.get("survived")},{duration.get("immune")},{duration.get("spedup")}\n")
     return jsonify(data)
 
 @app.route('/scoreboard',methods=["POST"])
