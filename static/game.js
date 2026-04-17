@@ -6,47 +6,6 @@ let gridCtx = gridCanvas.getContext("2d");
 let powerCtx = powerCanvas.getContext("2d");
 let sessionID
 let restartbutton=document.getElementById("restart-game")
-fetch(`${sessionID_url}`,{
-    method:"POST"
-})
-.then(response => response.json())
-.then(data => {
-    sessionID='S'+(Number(data.sessionID)+1)
-});
-/*
-const imagepaths={
-    snake_head_down:"static/snake-head-down.png",
-    snake_head_up:"static/snake-head-up.png",
-    snake_head_left:"static/snake-head-left.png",
-    snake_head_right:"static/snake-head-right.png",
-    snake_head_UL:"static/snake-head-UL.png",
-    snake_head_UR:"static/snake-head-UR.png",
-    snake_head_DL:"static/snake-head-DL.png",
-    snake_head_DR:"static/snake-head-DR.png",
-    snake_head_LU:"static/snake-head-LU.png",
-    snake_head_RU:"static/snake-head-RU.png",
-    snake_head_LD:"static/snake-head-LD.png",
-    snake_head_RD:"static/snake-head-RD.png",
-    corner_UL_RD:"static/corner-UL-RD.png",
-    corner_UR_LD:"static/corner-UR-LD.png",
-    corner_DL_RU:"static/corner-DL-RU.png",
-    corner_DR_LU:"static/corner-DR-LU.png",
-    body_hor:"static/body-hor.png",
-    body_ver:"static/body-ver.png",
-    tail_down:"static/tail-down.png",
-    tail_left:"static/tail-left.png",
-    tail_right:"static/tail-right.png",
-    tail_up:"static/tail-up.png",
-    apple:"static/apple.png",
-    milkshake:"static/milkshake.png",
-    shawarma:"static/shawarma.png",
-    chocolate:"static/chocolate.png",
-    messfood:"static/messfood.png",
-    orange:"static/orange.png",
-    pineapple:"static/pineapple.png",
-    watermelon:"static/watermelon.png",
-    dragonfruit:"static/dragonfruit.png",
-}*/
 class power{
     constructor(name,time_left=config.time.poweruptime){
         this.name=name
@@ -63,7 +22,6 @@ class power{
         powerCtx.drawImage(this.img,this.x,this.y)
     }
     remove(){
-        console.log("a")
     }
 }
 class fruitpower extends power{
@@ -111,12 +69,11 @@ class messfoodpower extends power{
         state.powers.powerdowncount++
     }
     apply(){
-        if(state.snake.body.length>3 && timeimmune==2*config.time.immunity.duration){
+        if(state.snake.body.length>3 && state.powers.immunity.time>config.time.immunity.duration){
                 state.snake.body.pop()
             }
     }
     remove(){
-        console.log('a')
         state.powers.powerdowncount--
     }
 }
@@ -129,11 +86,11 @@ const config={
     time:{
         defaultFPSinterval:100,
         chocolate:{
-            duration:25,
-            multiplier:1.5
+            duration:100,
+            multiplier:2
         },
         immunity:{
-            duration:20
+            duration:75
         },
         poweruptime:200,
         powerdowntime:100
@@ -149,8 +106,8 @@ const config={
         },
         weights:{
             fruit:20,
-            milkshake:10,
-            chocolate:3,
+            milkshake:5,
+            chocolate:5,
             shawarma:2,
             messfood:5
         }
@@ -231,11 +188,14 @@ let state={
         powerdowncount:0
     },
     score:{
+        username:"",
         get length(){
             return state.snake.body.length
         },
         bonus:0,
-        score:this.length+this.bonus,
+        get score(){
+            return this.length+this.bonus
+        },
         duration:{
             survived:0,
             immune:0,
@@ -248,45 +208,17 @@ let state={
     },
     game:{
         started:false,
-        fpsInterval:config.time.defaultFPSinterval
+        fpsInterval:config.time.defaultFPSinterval,
+        startTime:0
     }
 }
-//let defcoordlist=[[10,10],[10,11],[10,12]]
-//let coordlist=config.snake.initialBody.map(a=>{return [...a]})--->state.snake.body
-//let defX=0,defY=-1,defchange="",deffps=100;
-//let X = config.snake.initialDirection[0];--->state.snake.direction[0]
-//let Y = config.snake.initialDirection[1];--->state.snake.direction[1]
-//let nextcoords = [[X,Y]];--->state.snake.nextcoords
-//let change = config.snake.defchange
-
-//let turnbuffer = ['U'];
-//let directions={1:{0:"up",2:"down"},0:{1:"left"},2:{1:"right"}}
-//let started = false;
-//let fpsInterval;
-let scores={}
-//let timeimmunemax=20
-//let timeforchocmax=25
-//let timeforchoc=2*config.time.chocolate.duration
-//let timeimmune=2*config.time.immunity.duration
-//let tail
-//let poweruptime=200
-//let powerdowntime=100
-/*let powersRn=[]
-let totaltime=0
-let totaltimeimmune=0
-let speduptime=0
-let timestamp
-let username
-let causeofdeath
-//let powerdownrn=0*/
-scores.maxscore=0
-/*let tailposrn=0
-let bonus=0
-let t0,t1*/
-//let weights=[20,10,3,2,5]
-//let Fruits=["apple","orange","pineapple","watermelon","dragonfruit"]
-//let fruitstage=1
-//let colorofpower={"apple":images.apple,"orange":images.orange,"pineapple":images.pineapple,"watermelon":images.watermelon,"dragonfruit":images.dragonfruit,"milkshake":images.milkshake,"chocolate":images.chocolate,"shawarma":images.shawarma,"messfood":images.messfood}
+fetch(`${sessionID_url}`,{
+    method:"POST"
+})
+.then(response => response.json())
+.then(data => {
+    state.score.sessionID='S'+(Number(data.sessionID)+1)
+});
 function drawgrid(){
     gridCtx.clearRect(0,0,gridCanvas.width,gridCanvas.height);
     gridCtx.beginPath();
@@ -298,7 +230,6 @@ function drawgrid(){
         gridCtx.beginPath()
         if (i!=0 && i!=600) {
             gridCtx.lineWidth = 0.4;
-            
             gridCtx.moveTo(0,i)
             gridCtx.lineTo(600,i)
         }
@@ -355,26 +286,16 @@ function first(){
         immune:0,
         spedup:0
     }
-    //scores.timeimmune=0
-    //scores.speduptime=0
     state.game.started=false
     state.powers.fruitstage=1
     state.snake.direction=[...config.snake.initialDirection]
     state.snake.taildirection=[0,-1]
-    //X=config.snake.initialDirection[0]
-    //Y=config.snake.initialDirection[1]
-    //change=config.snake.defchange
     state.snake.turnbuffer=['U']
     state.snake.nextcoords=[]
-    //console.log(nextcoords)
     state.game.fpsInterval=config.time.defaultFPSinterval
-    //totaltime=0
-    //totaltimeimmune=0
-    //speduptime=0
     document.getElementById("length").innerText=state.score.length
     document.getElementById("max-score").innerText=state.score.maxscore
     document.getElementById("duration").innerText=state.score.duration.survived
-    //powersRn.splice(0,powersRn.length)
     state.powers.powersOnBoard=[]
     powers()
     snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height);
@@ -413,18 +334,18 @@ function loadImages(paths,onComplete){
     return images
 }
 let Images=loadImages(config.imagepaths,first)
-function fruitweights(){
+function fruitweights(fruitstage){
     return [fruitstage,Math.max(fruitstage-1,0),Math.max(fruitstage-2,0),Math.max(fruitstage-3,0),Math.max(fruitstage-4,0)]
 }
 function fruit(){
-    let fw=fruitweights()
+    let fw=fruitweights(state.powers.fruitstage)
     let total=fw.reduce((w1,w2)=>w1+w2,0)
     let r=Math.random()*(total)
-    if(fruitstage<5){
+    if(state.powers.fruitstage<5){
         for(let wi=0;wi<fw.length;wi++){
             if(r<fw[wi]){
-                if(wi==fruitstage-1){
-                    fruitstage+=1
+                if(wi==state.powers.fruitstage-1){
+                    state.powers.fruitstage+=1
                 }
                 return config.fruit.Fruits[wi]
             }
@@ -445,12 +366,6 @@ function getfree(){
             if((state.snake.body.some(seg=>x==seg[0] && y==seg[1]))||(state.powers.powersOnBoard.some(P=>x==P.X && y==P.Y))){
                 continue
             }
-            /*else if(powersRn.some(P=>P.name=="Milkshake" && (([1,2].includes(Math.sign(P.X-x)*(P.X-x)-coordlist.length) && (P.Y-y)===0)||([1,2].includes(Math.sign(P.Y-y)*(P.Y-y)-coordlist.length) && (P.X-x)==0)))){
-                continue
-            }
-            else if(powersRn.some(P=>P.name=="Apple" && ((Math.sign(P.X-x)*(P.X-x)-coordlist.length===1 && (P.Y-y)===0)||(Math.sign(P.Y-y)*(P.Y-y)-coordlist.length==1 && (P.X-x)==0)))){
-                continue
-            }*/
             free.push(x+","+y)
         }
     }
@@ -491,56 +406,6 @@ function tailgen(tail){
         }
     }
 }
-/*
-function power(name,time_left){
-    this.name=name;
-    this.time_left=time_left;
-    let free=getfree()
-    let idx=free[Math.floor(Math.random()*free.length)]
-    this.X=idx.split(',').map(Number)[0]
-    this.Y=idx.split(',').map(Number)[1]
-    this.x=(this.X)*30
-    this.y=(this.Y)*30
-    this.img=this.name==="Fruit" ? colorofpower[this.name]() : colorofpower[this.name]
-    this.make=function(){
-        powerCtx.drawImage(this.img,this.x,this.y)
-    }
-    this.remove=function(p){
-        powersRn.splice(p,1)
-    }
-    this.apply=function(){
-        if(this.name=="Fruit"){
-            coordlist.push([tail[0],tail[1]])
-        }
-        else if(this.name=="Milkshake"){
-            [t0,t1]=tailposrn
-            coordlist.push([tail[0],tail[1]])
-            if((tail[0]-t0)*(19-tail[0]+t0)>=0 && (tail[1]-t1)*(19-tail[1]+t1)>=0){
-                coordlist.push([tail[0]-t0,tail[1]-t1])
-            }
-            else{
-                tailgen()
-            }
-        }
-        else if(this.name=="Chocolate"){
-            if(timeforchoc>timeforchocmax){
-                fpsInterval=deffps/1.5
-            }
-            timeforchoc=timeforchocmax
-        }
-        else if(this.name=="Shawarma"){
-            timeimmune=timeimmunemax
-        }
-        else if(this.name=="Messfood"){
-            if(coordlist.length>3 && timeimmune==2*timeimmunemax){
-                coordlist.pop()
-            }
-            powerdownrn--
-        }
-    }
-}*/
-//let powerArray=[fruitpower,milkshakepower,chocolatepower,shawarmapower,messfoodpower]
-
 function powers() {
     let numberofpowers=state.powers.powersOnBoard.length
     for(let i=0;i<2-numberofpowers;i++){
@@ -581,30 +446,18 @@ async function showscore() {
     //scores.maxscore=prevscore.maxscore
 }
 function scorecalc() {
-    /*scores.time=timestamp
-    scores.sessionID=sessionID
-    scores.username=username
-    scores.score=state.snake.body.length
-    scores.cause=causeofdeath
-    scores.duration=totaltime
-    scores.timeimmune=totaltimeimmune
-    scores.speduptime=speduptime*/
+    state.score.duration.survived=Math.floor((Date.now()-state.game.startTime)/1000)
     cancelAnimationFrame(alpha)
-    console.log(scores)
     document.getElementById('score').style.display=''
     showscore()
 }
 function animate() {
-    //console.log(state.powers.count)
     alpha=window.requestAnimationFrame(animate);
-    //powers()
-    //console.log(state.powers.count)
-    //console.log(coordlist)
     now = Date.now();
     elapsed = now - then;
-    document.getElementById("length").innerText=scores.score
-    document.getElementById("max-score").innerText=scores.maxscore
-    document.getElementById("duration").innerText=scores.duration
+    document.getElementById("length").innerText=state.score.score
+    document.getElementById("max-score").innerText=state.score.maxscore
+    document.getElementById("duration").innerText=Math.floor((Date.now()-state.game.startTime)/1000)
     snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height)
     for (i in state.snake.body) {
         i=Number(i)
@@ -613,11 +466,8 @@ function animate() {
         let next=state.snake.body[i+1]
         if (i == 0) {
             if(state.snake.turnbuffer.length>1 && state.snake.turnbuffer[0]!=state.snake.turnbuffer[1]){
-                //console.log("snake_head_"+state.snake.turnbuffer[0]+state.snake.turnbuffer[1])
                 snakeCtx.drawImage(Images["snake_head_"+state.snake.turnbuffer[0]+state.snake.turnbuffer[1]],30*curr[0]-(state.snake.turnbuffer[1]=="L"? 10:0),30*curr[1]-(state.snake.turnbuffer[1]=="U"? 10:0))}
             else {
-                //console.log(X,Y,X+","+Y,directions)
-                //console.log("snake_head_"+directions[X+','+Y])
                 snakeCtx.drawImage(Images["snake_head_"+config.directions[state.snake.direction[0]+','+state.snake.direction[1]]],30*curr[0],30*curr[1])
             }
             
@@ -678,10 +528,6 @@ function animate() {
         }
     }
     if (elapsed > state.game.fpsInterval) {
-       // console.log(state.snake.turnbuffer)
-        //console.log(state.snake.nextcoords)
-        //console.log(state.snake.direction)
-        state.score.duration.survived++;
         then = now - elapsed%state.game.fpsInterval;
         
         if (state.snake.turnbuffer.length > 1) {
@@ -715,15 +561,14 @@ function animate() {
             state.snake.direction[1] = state.snake.nextcoords[0][1];
             state.snake.nextcoords.splice(0,1);
         }
-        //change = "";
         state.snake.body[0] = [state.snake.body[0][0]+state.snake.direction[0],state.snake.body[0][1]+state.snake.direction[1]];
         head=state.snake.head
         if(state.snake.body.slice(1).some(x => x[0]==head[0] && x[1]==head[1])){
-            causeofdeath="self"
+            state.score.causeofdeath="self"
             scorecalc()}
         if(head[0]<0||head[0]>=20||head[1]<0||head[1]>=20){
             if(state.powers.immunity.time==2*config.time.immunity.duration){
-                causeofdeath="wall"
+                state.score.causeofdeath="wall"
                 scorecalc()
             }
             else{
@@ -769,19 +614,15 @@ function animate() {
             }
         }
     }
-    scores.score=state.snake.body.length
-    scores.duration=Math.floor(state.score.duration.survived*state.game.fpsInterval/1000)
-    scores.timeimmune=state.score.duration.immune
-    scores.speduptime=state.score.duration.spedup
-    
 }
 
 
 function startanimate() {
-    username = document.getElementById("username").value;
-    fpsInterval =config.time.defaultFPSinterval;
+    state.score.timestamp=new Date(Date.now()).toISOString().replace('T','_').slice(0,19)
+    state.score.username = document.getElementById("username").value;
+    state.game.fpsInterval =config.time.defaultFPSinterval;
     then = Date.now();
-    startTime = then;
+    state.game.startTime = then;
     animate();
     powers();
     for(let i=0;i<state.powers.powersOnBoard.length;i++){
@@ -797,45 +638,25 @@ document.addEventListener('keydown',(event)=> {
                 break;
             }
             if (!state.game.started) {
-                timestamp=new Date(Date.now()).toISOString().replace('T','_').slice(0,19)
                 state.game.started = true;
                 state.snake.turnbuffer.push('U');
                 state.snake.nextcoords.push([0,-1]);
                 startanimate();
             }
-            /*if (X == -1 && Y==0) {
-                turnbuffer.push("LU");
-            }
-            else if (X==1 && Y==0){
-                turnbuffer.push("RU");
-            }*/
             if(state.snake.turnbuffer[state.snake.turnbuffer.length-1]!="D" && state.snake.turnbuffer[state.snake.turnbuffer.length-1]!="U"){
                 state.snake.turnbuffer.push("U");
                 state.snake.nextcoords.push([0,-1]);
             }
-            //turnbuffer.push("U")
             break;
         case 's':
         case 'ArrowDown':
-            /*if (!started) {
-                started = true;
-                startanimate();
-            }*/
             if (document.getElementById('game').style.display == 'none' || document.getElementById('rules-modal').style.display == 'block') {
                 break;
             }
-            /*if (X == -1 && Y==0) {
-                turnbuffer.push("LD");
-            }
-            else if (X==1 && Y==0){
-                turnbuffer.push("RD");
-            }*/
             if(state.snake.turnbuffer[state.snake.turnbuffer.length-1]!="U" && state.snake.turnbuffer[state.snake.turnbuffer.length-1]!="D"){
                 state.snake.turnbuffer.push("D");
                 state.snake.nextcoords.push([0,1]);
             }
-            //turnbuffer.push("D")
-            
             break;
         case 'a':
         case 'ArrowLeft':
@@ -843,23 +664,15 @@ document.addEventListener('keydown',(event)=> {
                 break;
             }
             if (!state.game.started) {
-                timestamp=new Date(Date.now()).toISOString().replace('T','_').slice(0,19)
                 state.game.started = true;
                 state.snake.turnbuffer.push('L');
                 state.snake.nextcoords.push([-1,0]);
                 startanimate();
             }
-            /*if (X==0 && Y == -1) {
-                turnbuffer.push("UL");
-            }
-            else if (X==0 && Y==1){
-                turnbuffer.push("DL");
-            }*/
             if(state.snake.turnbuffer[state.snake.turnbuffer.length-1]!="R" && state.snake.turnbuffer[state.snake.turnbuffer.length-1]!="L"){
                 state.snake.turnbuffer.push("L");
                 state.snake.nextcoords.push([-1,0]);
             }
-            //turnbuffer.push("L")
             break;
         case 'd':
         case 'ArrowRight':
@@ -867,30 +680,21 @@ document.addEventListener('keydown',(event)=> {
                 break;
             }
             if (!state.game.started) {
-                timestamp=new Date(Date.now()).toISOString().replace('T','_').slice(0,19)
                 state.game.started = true;
                 state.snake.turnbuffer.push('R');
                 state.snake.nextcoords.push([1,0]);
                 startanimate();
             }
-            /*if (Y == -1 && X==0) {
-                turnbuffer.push("UR");
-            }
-            else if (Y==1 && X==0) {
-                turnbuffer.push("DR");
-            }*/
             if(state.snake.turnbuffer[state.snake.turnbuffer.length-1]!="L" && state.snake.turnbuffer[state.snake.turnbuffer.length-1]!="R"){
                 state.snake.turnbuffer.push("R");
                 state.snake.nextcoords.push([1,0]);
             }
-            //turnbuffer.push("R")
             
             break;
     }
     locked=true;
     setTimeout(()=>{
         locked=false;
-        console.log('aaa')
     },state.game.fpsInterval)
 })
 
