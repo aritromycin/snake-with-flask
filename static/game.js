@@ -52,7 +52,15 @@ class chocolatepower extends power{
     }
     apply(){
         state.game.fpsInterval=config.time.defaultFPSinterval/config.time.chocolate.multiplier
-        state.powers.chocolate.time=config.time.chocolate.duration
+        if(!state.powers.chocolate.started){
+            state.powers.chocolate.time=config.time.chocolate.duration;
+            state.powers.chocolate.started=true
+        }
+        else{
+            state.score.duration.spedup+=Math.floor((Date.now()-state.powers.chocolate.startTime)/1000)
+            state.powers.chocolate.time=config.time.chocolate.duration;
+        }
+        state.powers.chocolate.startTime=Date.now()
     }
 }
 class shawarmapower extends power{
@@ -60,7 +68,16 @@ class shawarmapower extends power{
         super("shawarma",time_left)
     }
     apply(){
-        state.powers.immunity.time=config.time.immunity.duration
+        //state.powers.shawarma.time=config.time.immunity.duration
+        if(!state.powers.shawarma.started){
+            state.powers.shawarma.time=config.time.immunity.duration;
+            state.powers.shawarma.started=true
+        }
+        else{
+            state.score.duration.immune+=Math.floor((Date.now()-state.powers.shawarma.startTime)/1000)
+            state.powers.shawarma.time=config.time.immunity.duration;
+        }
+        state.powers.shawarma.startTime=Date.now()
     }
 }
 class messfoodpower extends power{
@@ -69,7 +86,7 @@ class messfoodpower extends power{
         state.powers.powerdowncount++
     }
     apply(){
-        if(state.snake.body.length>3 && state.powers.immunity.time>config.time.immunity.duration){
+        if(state.snake.body.length>3 && state.powers.shawarma.time>config.time.immunity.duration){
                 state.snake.body.pop()
             }
     }
@@ -86,11 +103,11 @@ const config={
     time:{
         defaultFPSinterval:100,
         chocolate:{
-            duration:100,
+            duration:10,
             multiplier:2
         },
         immunity:{
-            duration:75
+            duration:10
         },
         poweruptime:200,
         powerdowntime:100
@@ -179,10 +196,14 @@ let state={
             return this.powersOnBoard.length
         },
         chocolate:{
-            time:0
+            time:0,
+            started:false,
+            startTime:0
         },
-        immunity:{
-            time:0
+        shawarma:{
+            time:0,
+            started:false,
+            startTime:0
         },
         fruitstage:1,
         powerdowncount:0
@@ -314,7 +335,6 @@ function first(){
     }
     //document.getElementById("score").innerHTML=scores.score
 }
-
 function loadImages(paths,onComplete){
     const images={}
     const loaded={}
@@ -372,7 +392,7 @@ function getfree(){
     return free
 }
 function outofbounds1(coord){
-    if(coord*(19-coord)>=0){
+    if(coord*(19-coord)<=0){
         return true
     }
     return false
@@ -385,30 +405,33 @@ function outofbounds2(xcoord,ycoord){
 }
 function tailgen(tail){
     let free=getfree()
-    if(outofbounds1(tail[0]-state.snake.taildirection[0])){
-        if(free.includes((tail[0]-1)+","+(tail[1]))){
-            state.snake.body.push([tail[0]-1,tail[1]])
-            return
+    if((!(free.includes(tail[0]-state.snake.taildirection[0],tail[1]-state.snake.taildirection[1])))){
+        if(outofbounds1(tail[0]-state.snake.taildirection[0])){
+            if(free.includes((tail[0]-1)+","+(tail[1]))){
+                state.snake.body.push([tail[0]-1,tail[1]])
+                return
+            }
+            else if(free.includes((tail[0]+1)+","+(tail[1]))){
+                state.snake.body.push([tail[0]+1,tail[1]])
+                return
+            }
         }
-        else if(free.includes((tail[0]+1)+","+(tail[1]))){
-            state.snake.body.push([tail[0]+1,tail[1]])
-            return
+        else if(outofbounds1(tail[1]-state.snake.taildirection[1])){
+            if(free.includes((tail[0])+","+(tail[1]+1))){
+                state.snake.body.push([tail[0],tail[1]+1])
+                return
+            }
+            else if(free.includes((tail[0])+","+(tail[1]-1))){
+                state.snake.body.push([tail[0],tail[1]-1])
+                return
+            }
         }
     }
-    else if(outofbounds1(tail[1]-state.snake.taildirection[1])){
-        if(free.includes((tail[0])+","+(tail[1]+1))){
-            state.snake.body.push([tail[0],tail[1]+1])
-            return
-        }
-        else if(free.includes((tail[0])+","+(tail[1]-1))){
-            state.snake.body.push([tail[0],tail[1]-1])
-            return
-        }
-    }
+    state.snake.bonus++
 }
 function powers() {
     let numberofpowers=state.powers.powersOnBoard.length
-    for(let i=0;i<2-numberofpowers;i++){
+    for(let i=0;i<config.powers.maxpowersatonce-numberofpowers;i++){
         console.log('came')
         let keys=Object.keys(config.powers.weights)
         let total=keys.reduce((sum,k)=>sum+config.powers.weights[k],0)
@@ -451,13 +474,101 @@ function scorecalc() {
     document.getElementById('score').style.display=''
     showscore()
 }
+function update() {
+    updateSnake()
+    handleCollisions()
+    handlePowers()
+    updateTimers()
+}
+function updateSnake(){
+    if (state.snake.turnbuffer.length > 1) {
+        state.snake.turnbuffer.splice(0,1);
+    }
+    for (let i = state.snake.body.length-1; i >= 1; i--) {
+        state.snake.body[i] = [...state.snake.body[i-1]];
+    }
+    if (!(state.snake.nextcoords.length == 0) && !(state.snake.nextcoords[0][0] === -state.snake.direction[0] && state.snake.nextcoords[0][1] === -state.snake.direction[1])) {
+        state.snake.direction[0] = state.snake.nextcoords[0][0];
+        state.snake.direction[1] = state.snake.nextcoords[0][1];
+        state.snake.nextcoords.splice(0,1);
+    }
+    state.snake.body[0] = [state.snake.body[0][0]+state.snake.direction[0],state.snake.body[0][1]+state.snake.direction[1]];
+}
+function handleCollisions(){
+    head=state.snake.head
+    if(state.snake.body.slice(1).some(x => x[0]==head[0] && x[1]==head[1])){
+        state.score.causeofdeath="self"
+        scorecalc()}
+    if(head[0]<0||head[0]>=20||head[1]<0||head[1]>=20){
+        if(!state.powers.shawarma.started){
+            state.score.causeofdeath="wall"
+            scorecalc()
+        }
+        else{
+            if(state.snake.direction[1]==0){
+                if(state.snake.body[0][0]==20){
+                    state.snake.body[0][0]=0
+                }
+                else if(state.snake.body[0][0]==-1){
+                    state.snake.body[0][0]=19
+                }
+            }
+            else if(state.snake.direction[0]==0){
+                if(state.snake.body[0][1]==20){
+                    state.snake.body[0][1]=0
+                }
+                else if(state.snake.body[0][1]==-1){
+                    state.snake.body[0][1]=19
+                }
+            }
+        }
+    }
+}
+function handlePowers(tail){
+    head=state.snake.head
+    for(let p=state.powers.powersOnBoard.length-1;p>=0;p--){
+        if(state.powers.powersOnBoard[p].X==head[0] && state.powers.powersOnBoard[p].Y==head[1]){
+            state.powers.powersOnBoard[p].apply(tail)
+            state.powers.powersOnBoard[p].remove(tail)
+            state.powers.powersOnBoard.splice(p,1)
+            powerCtx.clearRect(0,0,powerCanvas.width,powerCanvas.height)
+            powers();
+            continue
+        }
+        if(state.powers.powersOnBoard[p].time_left==0){
+            state.powers.powersOnBoard[p].remove(tail)
+            state.powers.powersOnBoard.splice(p,1)
+            powerCtx.clearRect(0,0,powerCanvas.width,powerCanvas.height)
+            powers();
+        }
+    }
+}
+function updateTimers() {
+    if(state.powers.shawarma.started){
+        if((Date.now()-state.powers.shawarma.startTime)/1000>=config.time.immunity.duration){
+            state.powers.shawarma.started=false
+            state.score.duration.immune+=config.time.immunity.duration
+        }
+    }
+    if(state.powers.chocolate.started){
+        if((Date.now()-state.powers.chocolate.startTime)/1000>=config.time.chocolate.duration){
+            state.powers.chocolate.started=false
+            state.score.duration.chocolate+=config.time.immunity.duration
+            state.game.fpsInterval=config.time.defaultFPSinterval
+        }
+    }
+    state.score.duration.survived=Math.floor((Date.now()-state.game.startTime)/1000)
+}
+function updateUI(){
+    document.getElementById("length").innerText=state.score.score
+    document.getElementById("max-score").innerText=state.score.maxscore
+    document.getElementById("duration").innerText=state.score.duration.survived
+}
 function animate() {
     alpha=window.requestAnimationFrame(animate);
     now = Date.now();
     elapsed = now - then;
-    document.getElementById("length").innerText=state.score.score
-    document.getElementById("max-score").innerText=state.score.maxscore
-    document.getElementById("duration").innerText=Math.floor((Date.now()-state.game.startTime)/1000)
+    updateUI()
     snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height)
     for (i in state.snake.body) {
         i=Number(i)
@@ -530,89 +641,14 @@ function animate() {
     if (elapsed > state.game.fpsInterval) {
         then = now - elapsed%state.game.fpsInterval;
         
-        if (state.snake.turnbuffer.length > 1) {
-            state.snake.turnbuffer.splice(0,1);
-        }
-        
         for(i=0;i<state.powers.powersOnBoard.length;i++){
             state.powers.powersOnBoard[i].time_left--
         }
-        if(state.powers.immunity.time<=config.time.immunity.duration && state.powers.immunity.time>0){
-            state.score.duration.immune++;
-            state.powers.immunity.time--
-        }
-        else if(state.powers.immunity.time==0){
-            state.powers.immunity.time=2*config.time.immunity.duration
-        }
-        if(state.powers.chocolate.time<=config.time.chocolate.duration && state.powers.chocolate.time>0){
-            state.score.duration.spedup++;
-            state.powers.chocolate.time--
-        }
-        else if(state.powers.chocolate.time==0){
-            state.powers.chocolate.time=2*config.time.chocolate.duration
-            state.game.fpsInterval=config.time.defaultFPSinterval
-        }
+        updateTimers()
         tail=state.snake.tail
-        for (let i = state.snake.body.length-1; i >= 1; i--) {
-            state.snake.body[i] = [...state.snake.body[i-1]];
-        }
-        if (!(state.snake.nextcoords.length == 0) && !(state.snake.nextcoords[0][0] === -state.snake.direction[0] && state.snake.nextcoords[0][1] === -state.snake.direction[1])) {
-            state.snake.direction[0] = state.snake.nextcoords[0][0];
-            state.snake.direction[1] = state.snake.nextcoords[0][1];
-            state.snake.nextcoords.splice(0,1);
-        }
-        state.snake.body[0] = [state.snake.body[0][0]+state.snake.direction[0],state.snake.body[0][1]+state.snake.direction[1]];
-        head=state.snake.head
-        if(state.snake.body.slice(1).some(x => x[0]==head[0] && x[1]==head[1])){
-            state.score.causeofdeath="self"
-            scorecalc()}
-        if(head[0]<0||head[0]>=20||head[1]<0||head[1]>=20){
-            if(state.powers.immunity.time==2*config.time.immunity.duration){
-                state.score.causeofdeath="wall"
-                scorecalc()
-            }
-            else{
-                if(state.snake.direction[1]==0){
-                    if(state.snake.body[0][0]==20){
-                        state.snake.body[0][0]=0
-                    }
-                    else if(state.snake.body[0][0]==-1){
-                        state.snake.body[0][0]=19
-                    }
-                }
-                else if(state.snake.direction[0]==0){
-                    if(state.snake.body[0][1]==20){
-                        state.snake.body[0][1]=0
-                    }
-                    else if(state.snake.body[0][1]==-1){
-                        state.snake.body[0][1]=19
-                    }
-                }
-            }
-        }
-        for(let p=state.powers.powersOnBoard.length-1;p>=0;p--){
-            if(state.powers.powersOnBoard[p].X==head[0] && state.powers.powersOnBoard[p].Y==head[1]){
-                state.powers.powersOnBoard[p].apply(tail)
-                state.powers.powersOnBoard[p].remove(tail)
-                console.log(state.powers.powersOnBoard)
-                state.powers.powersOnBoard.splice(p,1)
-                console.log(state.powers.powersOnBoard)
-                powerCtx.clearRect(0,0,powerCanvas.width,powerCanvas.height)
-                powers();
-                continue
-            }
-            if(state.powers.powersOnBoard[p].time_left==0){
-                state.powers.powersOnBoard[p].remove(tail)
-                console.log(state.powers.powersOnBoard)
-                state.powers.powersOnBoard.splice(p,1)
-                console.log(state.powers.powersOnBoard)
-                powerCtx.clearRect(0,0,powerCanvas.width,powerCanvas.height)
-                powers();
-                /*for(let i=0;i<state.powers.powersOnBoard.length;i++){
-                    state.powers.powersOnBoard[i].make()
-                }*/
-            }
-        }
+        updateSnake()
+        handleCollisions()
+        handlePowers(tail)
     }
 }
 
@@ -691,11 +727,11 @@ document.addEventListener('keydown',(event)=> {
             }
             
             break;
-    }
+    }/*
     locked=true;
     setTimeout(()=>{
         locked=false;
-    },state.game.fpsInterval)
+    },state.game.fpsInterval)*/
 })
 
 
