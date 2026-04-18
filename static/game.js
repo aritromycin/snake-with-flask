@@ -50,7 +50,7 @@ class milkshakepower extends power{
     }
     apply(state,tail){
         state.snake.body.push([tail[0],tail[1]])
-        if(outofbounds2(tail[0]-state.snake.taildirection[0],tail[1]-state.snake.taildirection[1])){
+        if(!outofbounds2(tail[0]-state.snake.taildirection[0],tail[1]-state.snake.taildirection[1])){
             state.snake.body.push([tail[0]-state.snake.taildirection[0],tail[1]-state.snake.taildirection[1]])
         }
         else{
@@ -114,7 +114,7 @@ const config={
         }
     },
     time:{
-        defaultFPSinterval:500,
+        defaultFPSinterval:100,
         chocolate:{
             duration:10,
             multiplier:2
@@ -199,8 +199,11 @@ const config={
 let state={
     snake:{
         body:[],
+        oldbody:[],
         direction:[],
+        olddirection:[],
         turnbuffer:[],
+        oldturnbuffer:[],
         nextcoords:[],
         get head(){
             return this.body[0]
@@ -340,19 +343,20 @@ function first(){
     document.getElementById("max-score").innerText=state.score.maxscore
     document.getElementById("duration").innerText=state.score.duration.survived
     state.powers.powersOnBoard=[]
+    state.score.causeofdeath='alive'
     powers(state)
     snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height);
     powerCtx.clearRect(0,0,powerCanvas.width,powerCanvas.height);
     drawgrid()
     for (i in state.snake.body) {
         if (i == 0) {
-            snakeCtx.drawImage(Images.snake_head_U,config.board.cellsize*state.snake.body[i][0],config.board.cellsize*state.snake.body[i][1]);
+            snakeCtx.drawImage(Images.snake_head_U,config.board.cellsize*state.snake.body[i][0],config.board.cellsize*state.snake.body[i][1],config.board.cellsize,config.board.cellsize);
         }
         else if(i<state.snake.body.length-1){
-            snakeCtx.drawImage(Images.body_ver,config.board.cellsize*state.snake.body[i][0],config.board.cellsize*state.snake.body[i][1]);
+            snakeCtx.drawImage(Images.body_ver,config.board.cellsize*state.snake.body[i][0],config.board.cellsize*state.snake.body[i][1],config.board.cellsize,config.board.cellsize);
         }
         else{
-            snakeCtx.drawImage(Images.tail_U,config.board.cellsize*state.snake.body[i][0],config.board.cellsize*state.snake.body[i][1]);
+            snakeCtx.drawImage(Images.tail_U,config.board.cellsize*state.snake.body[i][0],config.board.cellsize*state.snake.body[i][1],config.board.cellsize,config.board.cellsize);
         }        
     }
     //document.getElementById("score").innerHTML=scores.score
@@ -507,7 +511,10 @@ function update(state,tail) {
     handleCollisions(state)
     handlePowers(state,tail)
 }
-function updateSnake(state){    
+function updateSnake(state){  
+    state.snake.oldbody=state.snake.body.map(a=>{return [...a]})
+    state.snake.oldturnbuffer=[...state.snake.turnbuffer]
+    state.snake.olddirection=[...state.snake.direction]
     if (state.snake.turnbuffer.length > 1) {
         state.snake.turnbuffer.splice(0,1);
     }
@@ -559,14 +566,14 @@ function handlePowers(state,tail){
             state.powers.powersOnBoard[p].remove(state,tail)
             state.powers.powersOnBoard.splice(p,1)
             powerCtx.clearRect(0,0,powerCanvas.width,powerCanvas.height)
-            powers();
+            powers(state);
             continue
         }
         if(state.powers.powersOnBoard[p].time_left==0){
             state.powers.powersOnBoard[p].remove(state,tail)
             state.powers.powersOnBoard.splice(p,1)
             powerCtx.clearRect(0,0,powerCanvas.width,powerCanvas.height)
-            powers();
+            powers(state);
         }
     }
 }
@@ -591,23 +598,34 @@ function updateUI(state){
     document.getElementById("max-score").innerText=state.score.maxscore
     document.getElementById("duration").innerText=state.score.duration.survived
 }
-function drawSnake(state) {
+function drawSnake(state,dead) {
+    let turnbuffer,body,direction
+    if(dead){
+        turnbuffer=state.snake.oldturnbuffer
+        body=state.snake.oldbody
+        direction=state.snake.olddirection
+    }
+    else{
+        turnbuffer=state.snake.turnbuffer
+        body=state.snake.body
+        direction=state.snake.direction
+    }
     dim = config.board.cellsize;
-    for (i in state.snake.body) {
+    for (i in body) {
         i=Number(i)
-        let curr=state.snake.body[i] 
-        let prev=state.snake.body[i-1]
-        let next=state.snake.body[i+1]
+        let curr=body[i] 
+        let prev=body[i-1]
+        let next=body[i+1]
         if (i == 0) {
-            if(state.snake.turnbuffer.length>1 && state.snake.turnbuffer[0]!=state.snake.turnbuffer[1]){
-                snakeCtx.drawImage(Images["snake_head_"+state.snake.turnbuffer[0]+state.snake.turnbuffer[1]],dim*curr[0]-(state.snake.turnbuffer[1]=="L"? dim/3:0),dim*curr[1]-(state.snake.turnbuffer[1]=="U"? dim/3:0),dim+(state.snake.turnbuffer[1]=="L"? dim/3:(state.snake.turnbuffer[1]=="R"? dim/3:0)),dim+(state.snake.turnbuffer[1]=="U"? dim/3:(state.snake.turnbuffer[1]=="D"? dim/3:0)))
+            if(turnbuffer.length>1 && turnbuffer[0]!=turnbuffer[1]){
+                snakeCtx.drawImage(Images["snake_head_"+turnbuffer[0]+turnbuffer[1]],dim*curr[0]-(turnbuffer[1]=="L"? dim/3:0),dim*curr[1]-(turnbuffer[1]=="U"? dim/3:0),dim+(turnbuffer[1]=="L"? dim/3:(turnbuffer[1]=="R"? dim/3:0)),dim+(turnbuffer[1]=="U"? dim/3:(turnbuffer[1]=="D"? dim/3:0)))
             }
             else {
-                snakeCtx.drawImage(Images["snake_head_"+config.directions[state.snake.direction[0]+','+state.snake.direction[1]]],dim*curr[0],dim*curr[1],dim,dim)
+                snakeCtx.drawImage(Images["snake_head_"+config.directions[direction[0]+','+direction[1]]],dim*curr[0],dim*curr[1],dim,dim)
             }
             
         }
-        else if (i < state.snake.body.length-1){
+        else if (i < body.length-1){
             if (curr[0] == prev[0] && curr[0] == next[0]) {
                 snakeCtx.drawImage(Images.body_ver,dim*curr[0],dim*curr[1],dim,dim);
             }
@@ -669,7 +687,7 @@ function animate() {
     elapsed = now - then;
     updateUI(state)
     snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height)
-    drawSnake(state);
+    drawSnake(state,false);
     if (elapsed > state.game.fpsInterval) {
         then = now - elapsed%state.game.fpsInterval;
         
@@ -688,7 +706,6 @@ function startanimate() {
     state.game.fpsInterval =config.time.defaultFPSinterval;
     then = Date.now();
     state.game.startTime = then;
-    console.log(window.innerHeight)
     animate();
     powers(state);
     for(let i=0;i<state.powers.powersOnBoard.length;i++){
@@ -755,13 +772,18 @@ window.addEventListener('resize',(event)=>{
     if (!state.game.started) {
         first();
     }
+    else if(state.score.causeofdeath!="alive"){
+        drawgrid();
+        drawSnake(state,true);
+        powers(state);
+    }
     else {
         if (elapsed > state.game.fpsInterval) {
-            update();
+            update(state);
         }
         else {
             drawgrid();
-            drawSnake(state);
+            drawSnake(state,false);
             powers(state);
         }
     }
