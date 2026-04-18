@@ -216,7 +216,7 @@ input {
     top: 25%;
 }
 
-.current-score {
+.current-score,.final-score {
     display: table-cell;
     padding-right: 20px;
 }
