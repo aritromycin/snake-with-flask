@@ -13,22 +13,26 @@ class power{
         let free=getfree()
         let idx=free[Math.floor(Math.random()*free.length)]
         this.X=idx.split(',').map(Number)[0]
-        this.Y=idx.split(',').map(Number)[1]
-        this.x=(this.X)*30
-        this.y=(this.Y)*30
+        this.Y=idx.split(',').map(Number)[1];
         this.img=Images[this.name]
     }
-    make(){
-        powerCtx.drawImage(this.img,this.x,this.y)
+    x(){
+        return this.X*config.board.cellsize
     }
-    remove(){
+    y(){
+        return this.Y*config.board.cellsize
+    }
+    make(){
+        powerCtx.drawImage(this.img,this.x(),this.y(),config.board.cellsize,config.board.cellsize)
+    }
+    remove(state,tail){
     }
 }
 class fruitpower extends power{
     constructor(time_left){
         super(fruit(),time_left)
     }
-    apply(tail){
+    apply(state,tail){
         state.snake.body.push([tail[0],tail[1]])
     }
 }
@@ -36,7 +40,7 @@ class milkshakepower extends power{
     constructor(time_left){
         super("milkshake",time_left)
     }
-    apply(tail){
+    apply(state,tail){
         state.snake.body.push([tail[0],tail[1]])
         if(outofbounds2(tail[0]-state.snake.taildirection[0],tail[1]-state.snake.taildirection[1])){
             state.snake.body.push([tail[0]-state.snake.taildirection[0],tail[1]-state.snake.taildirection[1]])
@@ -50,7 +54,7 @@ class chocolatepower extends power{
     constructor(time_left){
         super("chocolate",time_left)
     }
-    apply(){
+    apply(state,tail){
         state.game.fpsInterval=config.time.defaultFPSinterval/config.time.chocolate.multiplier
         if(!state.powers.chocolate.started){
             state.powers.chocolate.time=config.time.chocolate.duration;
@@ -67,7 +71,7 @@ class shawarmapower extends power{
     constructor(time_left){
         super("shawarma",time_left)
     }
-    apply(){
+    apply(state,tail){
         //state.powers.shawarma.time=config.time.immunity.duration
         if(!state.powers.shawarma.started){
             state.powers.shawarma.time=config.time.immunity.duration;
@@ -85,12 +89,12 @@ class messfoodpower extends power{
         super("messfood",config.time.powerdowntime)
         state.powers.powerdowncount++
     }
-    apply(){
+    apply(state,tail){
         if(state.snake.body.length>3 && state.powers.shawarma.time>config.time.immunity.duration){
                 state.snake.body.pop()
             }
     }
-    remove(){
+    remove(state,tail){
         state.powers.powerdowncount--
     }
 }
@@ -460,16 +464,14 @@ function powers() {
 async function showscore(state) {
     document.getElementById("score").style.display=''
     document.getElementById("final-length").innerHTML=state.score.score
-    await fetch(`${score_url}`,{
+    document.getElementById("final-max-score").innerText=state.score.maxscore
+    document.getElementById("final-duration").innerText=state.score.duration.survived
+    document.getElementById("final-length").innerText=state.score.score
+    fetch(`${score_url}`,{
         method:"POST",
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify(state.score)
     });
-
-    let response=await fetch(`${scoreboard_url}`,{method:'POST'});
-    let prevscore=await response.json();
-    state.score.maxscore=prevscore.maxscore
-    //scores.maxscore=prevscore.maxscore
 }
 if(state.powers.chocolate.started){
     state.score.duration.spedup+=Math.floor((Date.now()-state.powers.chocolate.startTime)/1000)
@@ -540,15 +542,15 @@ function handlePowers(state,tail){
     head=state.snake.head
     for(let p=state.powers.powersOnBoard.length-1;p>=0;p--){
         if(state.powers.powersOnBoard[p].X==head[0] && state.powers.powersOnBoard[p].Y==head[1]){
-            state.powers.powersOnBoard[p].apply(tail)
-            state.powers.powersOnBoard[p].remove(tail)
+            state.powers.powersOnBoard[p].apply(state,tail)
+            state.powers.powersOnBoard[p].remove(state,tail)
             state.powers.powersOnBoard.splice(p,1)
             powerCtx.clearRect(0,0,powerCanvas.width,powerCanvas.height)
             powers();
             continue
         }
         if(state.powers.powersOnBoard[p].time_left==0){
-            state.powers.powersOnBoard[p].remove(tail)
+            state.powers.powersOnBoard[p].remove(state,tail)
             state.powers.powersOnBoard.splice(p,1)
             powerCtx.clearRect(0,0,powerCanvas.width,powerCanvas.height)
             powers();
@@ -728,6 +730,7 @@ document.addEventListener('keydown',(event)=> {
 })
 
 restartbutton.addEventListener('click',()=> {
+    state.score.maxscore=Math.max(state.score.maxscore,state.score.score)
     first()
     document.getElementById('score').style.display="none"
 })
