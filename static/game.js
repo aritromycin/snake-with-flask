@@ -96,8 +96,7 @@ class messfoodpower extends power{
 }
 const config={
     board:{
-        width:20,
-        height:20,
+        dimension:20,
         cellsize:30
     },
     time:{
@@ -155,10 +154,10 @@ const config={
         corner_DR_LU:"static/corner-DR-LU.png",
         body_hor:"static/body-hor.png",
         body_ver:"static/body-ver.png",
-        tail_down:"static/tail-down.png",
-        tail_left:"static/tail-left.png",
-        tail_right:"static/tail-right.png",
-        tail_up:"static/tail-up.png",
+        tail_D:"static/tail-down.png",
+        tail_L:"static/tail-left.png",
+        tail_R:"static/tail-right.png",
+        tail_U:"static/tail-up.png",
         apple:"static/apple.png",
         milkshake:"static/milkshake.png",
         shawarma:"static/shawarma.png",
@@ -251,59 +250,59 @@ function drawgrid(){
     gridCtx.clearRect(0,0,gridCanvas.width,gridCanvas.height);
     gridCtx.beginPath();
     gridCtx.fillStyle = "#c0edab"
-    gridCtx.roundRect(0,0,600,600,10);
+    gridCtx.roundRect(0,0,config.board.cellsize*config.board.dimension,config.board.cellsize*config.board.dimension,config.board.cellsize/3);
     gridCtx.fill();
     gridCtx.strokeStyle = "#0a6b1a"
-    for (let i=0; i <=600; i+=30) {
+    for (let i=0; i <=config.board.cellsize*config.board.dimension; i+=config.board.cellsize) {
         gridCtx.beginPath()
-        if (i!=0 && i!=600) {
-            gridCtx.lineWidth = 0.4;
+        if (i!=0 && i!=config.board.cellsize*config.board.dimension) {
+            gridCtx.lineWidth = config.board.cellsize*2/150;
             gridCtx.moveTo(0,i)
-            gridCtx.lineTo(600,i)
+            gridCtx.lineTo(config.board.cellsize*config.board.dimension,i)
         }
         else if (i == 0) {
-            gridCtx.lineWidth = 2;
-            gridCtx.moveTo(10,1)
-            gridCtx.lineTo(590,1)
+            gridCtx.lineWidth = config.board.cellsize/15;
+            gridCtx.moveTo(config.board.cellsize/3,config.board.cellsize/30)
+            gridCtx.lineTo(config.board.cellsize*config.board.dimension-config.board.cellsize/3,config.board.cellsize/30)
         }
-        else if (i == 600) {
-            gridCtx.lineWidth = 2;
-            gridCtx.moveTo(10,599)
-            gridCtx.lineTo(590,599)
+        else if (i == config.board.cellsize*config.board.dimension) {
+            gridCtx.lineWidth = config.board.cellsize/15;
+            gridCtx.moveTo(config.board.cellsize/3,config.board.cellsize*config.board.dimension-config.board.cellsize/30)
+            gridCtx.lineTo(config.board.cellsize*config.board.dimension-config.board.cellsize/3,config.board.cellsize*config.board.dimension-config.board.cellsize/30)
         }
         gridCtx.stroke();
     }
-    for (let i=0; i <=600; i+=30) {
+    for (let i=0; i <=config.board.cellsize*config.board.dimension; i+=config.board.cellsize) {
         gridCtx.beginPath()
-        if (i!=0 && i!=600) {
-            gridCtx.lineWidth = 0.4;
+        if (i!=0 && i!=config.board.cellsize*config.board.dimension) {
+            gridCtx.lineWidth = config.board.cellsize*2/150;
             gridCtx.moveTo(i,0)
-            gridCtx.lineTo(i,600)
+            gridCtx.lineTo(i,config.board.cellsize*config.board.dimension)
         }
         else if (i == 0) {
-            gridCtx.lineWidth = 2;
-            gridCtx.moveTo(1,10)
-            gridCtx.lineTo(1,590)
+            gridCtx.lineWidth = config.board.cellsize/15;
+            gridCtx.moveTo(config.board.cellsize/30,config.board.cellsize/3)
+            gridCtx.lineTo(config.board.cellsize/30,config.board.cellsize*config.board.dimension-config.board.cellsize/3)
         }
-        else if (i == 600) {
-            gridCtx.lineWidth = 2;
-            gridCtx.moveTo(599,10)
-            gridCtx.lineTo(599,590)
+        else if (i == config.board.cellsize*config.board.dimension) {
+            gridCtx.lineWidth = config.board.cellsize/15;
+            gridCtx.moveTo(config.board.cellsize*config.board.dimension-config.board.cellsize/30,config.board.cellsize/3)
+            gridCtx.lineTo(config.board.cellsize*config.board.dimension-config.board.cellsize/30,config.board.cellsize*config.board.dimension-config.board.cellsize/3)
         }
         gridCtx.stroke();
     }
-    gridCtx.lineWidth = 2;
+    gridCtx.lineWidth = config.board.cellsize/15;
     gridCtx.beginPath();
-    gridCtx.arc(10,10,9,Math.PI,1.5*Math.PI);
+    gridCtx.arc(config.board.cellsize/3,config.board.cellsize/3,config.board.cellsize*3/10,Math.PI,1.5*Math.PI);
     gridCtx.stroke();
     gridCtx.beginPath();
-    gridCtx.arc(10,590,9,0.5*Math.PI,Math.PI);
+    gridCtx.arc(config.board.cellsize/3,config.board.cellsize*config.board.dimension-config.board.cellsize/3,9,0.5*Math.PI,Math.PI);
     gridCtx.stroke();
     gridCtx.beginPath();
-    gridCtx.arc(590,590,9,0,0.5*Math.PI);
+    gridCtx.arc(config.board.cellsize*config.board.dimension-config.board.cellsize/3,config.board.cellsize*config.board.dimension-config.board.cellsize/3,config.board.cellsize*3/10,0,0.5*Math.PI);
     gridCtx.stroke();
     gridCtx.beginPath();
-    gridCtx.arc(590,10,9,1.5*Math.PI,2*Math.PI)
+    gridCtx.arc(config.board.cellsize*config.board.dimension-config.board.cellsize/3,config.board.cellsize/3,config.board.cellsize*3/10,1.5*Math.PI,2*Math.PI)
     gridCtx.stroke();
 }
 function first(){
@@ -315,6 +314,8 @@ function first(){
         spedup:0
     }
     state.game.started=false
+    state.powers.chocolate.started=false
+    state.powers.shawarma.started=false
     state.powers.fruitstage=1
     state.snake.direction=[...config.snake.initialDirection]
     state.snake.taildirection=[0,-1]
@@ -337,7 +338,7 @@ function first(){
             snakeCtx.drawImage(Images.body_ver,30*state.snake.body[i][0],30*state.snake.body[i][1]);
         }
         else{
-            snakeCtx.drawImage(Images.tail_up,30*state.snake.body[i][0],30*state.snake.body[i][1]);
+            snakeCtx.drawImage(Images.tail_U,30*state.snake.body[i][0],30*state.snake.body[i][1]);
         }        
     }
     //document.getElementById("score").innerHTML=scores.score
@@ -439,7 +440,6 @@ function tailgen(tail){
 function powers() {
     let numberofpowers=state.powers.powersOnBoard.length
     for(let i=0;i<config.powers.maxpowersatonce-numberofpowers;i++){
-        console.log('came')
         let keys=Object.keys(config.powers.weights)
         let total=keys.reduce((sum,k)=>sum+config.powers.weights[k],0)
         let r=Math.random()*(total-state.powers.powerdowncount*5)
@@ -457,7 +457,7 @@ function powers() {
         state.powers.powersOnBoard[i].make()
     }
 }
-async function showscore() {
+async function showscore(state) {
     document.getElementById("score").style.display=''
     document.getElementById("final-length").innerHTML=state.score.score
     await fetch(`${score_url}`,{
@@ -471,19 +471,28 @@ async function showscore() {
     state.score.maxscore=prevscore.maxscore
     //scores.maxscore=prevscore.maxscore
 }
-function scorecalc() {
+if(state.powers.chocolate.started){
+    state.score.duration.spedup+=Math.floor((Date.now()-state.powers.chocolate.startTime)/1000)
+}
+function scorecalc(state) {
     state.score.duration.survived=Math.floor((Date.now()-state.game.startTime)/1000)
+    if(state.powers.chocolate.started){
+        state.score.duration.spedup+=Math.floor((Date.now()-state.powers.chocolate.startTime)/1000)
+    }
+    if(state.powers.shawarma.started){
+        state.score.duration.immune+=Math.floor((Date.now()-state.powers.shawarma.startTime)/1000)
+    }
     cancelAnimationFrame(alpha)
     document.getElementById('score').style.display=''
-    showscore()
+    showscore(state)
 }
-function update() {
-    updateSnake()
-    handleCollisions()
-    handlePowers()
-    updateTimers()
+function update(state,tail) {
+    updateTimers(state)
+    updateSnake(state)
+    handleCollisions(state)
+    handlePowers(state,tail)
 }
-function updateSnake(){
+function updateSnake(state){    
     if (state.snake.turnbuffer.length > 1) {
         state.snake.turnbuffer.splice(0,1);
     }
@@ -497,15 +506,15 @@ function updateSnake(){
     }
     state.snake.body[0] = [state.snake.body[0][0]+state.snake.direction[0],state.snake.body[0][1]+state.snake.direction[1]];
 }
-function handleCollisions(){
+function handleCollisions(state){
     head=state.snake.head
     if(state.snake.body.slice(1).some(x => x[0]==head[0] && x[1]==head[1])){
         state.score.causeofdeath="self"
-        scorecalc()}
+        scorecalc(state)}
     if(head[0]<0||head[0]>=20||head[1]<0||head[1]>=20){
         if(!state.powers.shawarma.started){
             state.score.causeofdeath="wall"
-            scorecalc()
+            scorecalc(state)
         }
         else{
             if(state.snake.direction[1]==0){
@@ -527,7 +536,7 @@ function handleCollisions(){
         }
     }
 }
-function handlePowers(tail){
+function handlePowers(state,tail){
     head=state.snake.head
     for(let p=state.powers.powersOnBoard.length-1;p>=0;p--){
         if(state.powers.powersOnBoard[p].X==head[0] && state.powers.powersOnBoard[p].Y==head[1]){
@@ -546,7 +555,7 @@ function handlePowers(tail){
         }
     }
 }
-function updateTimers() {
+function updateTimers(state) {
     if(state.powers.shawarma.started){
         if((Date.now()-state.powers.shawarma.startTime)/1000>=config.time.immunity.duration){
             state.powers.shawarma.started=false
@@ -556,23 +565,18 @@ function updateTimers() {
     if(state.powers.chocolate.started){
         if((Date.now()-state.powers.chocolate.startTime)/1000>=config.time.chocolate.duration){
             state.powers.chocolate.started=false
-            state.score.duration.chocolate+=config.time.immunity.duration
+            state.score.duration.spedup+=config.time.immunity.duration
             state.game.fpsInterval=config.time.defaultFPSinterval
         }
     }
     state.score.duration.survived=Math.floor((Date.now()-state.game.startTime)/1000)
 }
-function updateUI(){
+function updateUI(state){
     document.getElementById("length").innerText=state.score.score
     document.getElementById("max-score").innerText=state.score.maxscore
     document.getElementById("duration").innerText=state.score.duration.survived
 }
-function animate() {
-    alpha=window.requestAnimationFrame(animate);
-    now = Date.now();
-    elapsed = now - then;
-    updateUI()
-    snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height)
+function drawSnake(state) {
     for (i in state.snake.body) {
         i=Number(i)
         let curr=state.snake.body[i]
@@ -624,46 +628,39 @@ function animate() {
         }
         else {
             if (((curr[1] < prev[1] && !(curr[1] == 0 && prev[1] == 19)) || (curr[1]==19 && prev[1] == 0))) {
-                snakeCtx.drawImage(Images.tail_down,30*curr[0],30*curr[1]);
+                snakeCtx.drawImage(Images.tail_D,30*curr[0],30*curr[1]);
                 state.snake.taildirection=[0,1]
             }
             if (((curr[1] > prev[1] && !(curr[1] == 19 && prev[1] == 0)) || (curr[1]==0 && prev[1] == 19))) {
-                snakeCtx.drawImage(Images.tail_up,30*curr[0],30*curr[1]);
+                snakeCtx.drawImage(Images.tail_U,30*curr[0],30*curr[1]);
                 state.snake.taildirection=[0,-1]
             }
             if (((curr[0] > prev[0] && !(curr[0] == 19 && prev[0] == 0)) || (curr[0]==0 && prev[0] == 19))) {
-                snakeCtx.drawImage(Images.tail_left,30*curr[0],30*curr[1]);
+                snakeCtx.drawImage(Images.tail_L,30*curr[0],30*curr[1]);
                 state.snake.taildirection=[-1,0]
             }
             if (((curr[0] < prev[0] && !(curr[0] == 0 && prev[0] == 19)) || (curr[0]==19 && prev[0] == 0))) {
-                snakeCtx.drawImage(Images.tail_right,30*curr[0],30*curr[1]);
+                snakeCtx.drawImage(Images.tail_R,30*curr[0],30*curr[1]);
                 state.snake.taildirection=[1,0]
             }
-        }
+            }
     }
-}
-function updateUI() {
-    document.getElementById("length").innerText=state.score.score
-    document.getElementById("max-score").innerText=state.score.maxscore
-    document.getElementById("duration").innerText=Math.floor((Date.now()-state.game.startTime)/1000)
-    snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height)
 }
 function animate() {
     alpha=window.requestAnimationFrame(animate);
     now = Date.now();
     elapsed = now - then;
-    drawSnake();
+    updateUI(state)
+    snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height)
+    drawSnake(state);
     if (elapsed > state.game.fpsInterval) {
         then = now - elapsed%state.game.fpsInterval;
         
         for(i=0;i<state.powers.powersOnBoard.length;i++){
             state.powers.powersOnBoard[i].time_left--
         }
-        updateTimers()
         tail=state.snake.tail
-        updateSnake()
-        handleCollisions()
-        handlePowers(tail)
+        update(state,tail)
     }
 }
 
