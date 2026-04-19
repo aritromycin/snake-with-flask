@@ -44,7 +44,7 @@
         </div>
         <div id="game" style="display:none;" class="container">
             <div class="row">
-                <div id="left-area" class="col">
+                <div id="left-area" class="col-3 justify-content-center">
                     <table id="fruits-table" class="mytext">
                         <tr>
                             <td><img src="static/mystery.png" height="80" width="80"></td>
@@ -58,36 +58,36 @@
                         </tr>
                     </table>
                 </div>
-                <div id="game-top" class="col-lg">
-                    <div id="canvases" class="justify-content-center align-items-center">
-                        <canvas id="snake-canvas" width="600" height="600"></canvas>
-                        <canvas id="power-canvas" width="600" height="600"></canvas>
-                        <canvas id="grid-canvas" width="600" height="600"></canvas>
+                <div id="game-top" class="col-lg-6 justify-content-center align-items-center d-flex">
+                    <div id="canvases" class="justify-content-center align-items-center d-flex">
+                        <canvas id="snake-canvas" class="justify-content-center"></canvas>
+                        <canvas id="power-canvas" class="justify-content-center"></canvas>
+                        <canvas id="grid-canvas" class="justify-content-center"></canvas>
                     </div>
                 </div>
-                <div id="scorearea" class="col">
-                    <fieldset id="current-score" >
+                <div id="scorearea" class="col-3 justify-content-center d-flex">
+                    <fieldset id="current-score">
                         <div>
                             <table id="score-table" class="mytext">
                                 <tr>
                                     <th scope="row">LENGTH</th>
-                                    <td id="length"></td>
+                                    <td id="length" class="stat"></td>
                                 </tr>
                                 <tr>
                                     <th scope="row">TIME</th>
-                                    <td id="duration"></td>
+                                    <td id="duration" class="stat"></td>
                                 </tr>
                                 <tr>
                                     <th scope="row">HIGH SCORE</th>
-                                    <td id="max-score"></td>
+                                    <td id="max-score" class="stat"></td>
                                 </tr>
                                 <tr>
                                     <th scope="row"><img src="static/chocolate.png"> TIMER</th>
-                                    <td id="chocolate"></td>
+                                    <td id="chocolate" class="stat"></td>
                                 </tr>
                                 <tr>
                                     <th scope="row"><img src="static/shawarma.png"> TIMER</th>
-                                    <td id="shawarma"></td>
+                                    <td id="shawarma" class="stat"></td>
                                 </tr>
                             </table>
                         </div>

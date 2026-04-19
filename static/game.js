@@ -1,3 +1,4 @@
+let allCanvases = document.getElementById("canvases");
 let snakeCanvas = document.getElementById("snake-canvas");
 let gridCanvas = document.getElementById("grid-canvas");
 let powerCanvas = document.getElementById("power-canvas");
@@ -7,13 +8,16 @@ let powerCtx = powerCanvas.getContext("2d");
 let sessionID
 let restartbutton=document.getElementById("restart-game")
 
-snakeCanvas.height = Math.ceil(window.innerHeight*4/5);
-snakeCanvas.width = Math.ceil(window.innerHeight*4/5)
-gridCanvas.height = Math.ceil(window.innerHeight*4/5);
-gridCanvas.width = Math.ceil(window.innerHeight*4/5);
-powerCanvas.height = Math.ceil(window.innerHeight*4/5);
-powerCanvas.width = Math.ceil(window.innerHeight*4/5);
+let neededdim = Math.min(Math.ceil(window.innerHeight*4/5),Math.ceil(window.innerWidth*4/5));
 
+allCanvases.style.height = neededdim+"px";
+allCanvases.style.width = neededdim+"px";
+snakeCanvas.height = neededdim;
+snakeCanvas.width = neededdim;
+gridCanvas.height = neededdim;
+gridCanvas.width = neededdim;
+powerCanvas.height = neededdim;
+powerCanvas.width = neededdim;
 class power{
     constructor(name,time_left=config.time.poweruptime){
         this.name=name
@@ -98,14 +102,15 @@ class messfoodpower extends power{
         state.powers.powerdowncount++
     }
     apply(state,tail){
-        if(state.snake.body.length>3 && state.powers.shawarma.time>config.time.immunity.duration){
-                state.snake.body.pop()
-            }
+        if(state.snake.body.length>3 && !state.powers.shawarma.started){
+            state.snake.body.pop()
+        }
     }
     remove(state,tail){
         state.powers.powerdowncount--
     }
 }
+
 const config={
     board:{
         dimension:20,
@@ -231,6 +236,13 @@ let state={
         fruitstage:1,
         powerdowncount:0
     },
+    milestones:{
+        applegot:false,
+        orangegot:false,
+        pineapplegot:false,
+        watermelongot:false,
+        dragonfruitgot:false
+    },
     score:{
         username:"",
         get length(){
@@ -256,6 +268,28 @@ let state={
         startTime:0
     }
 }
+
+class achievement{
+    constructor(name="noname",conds,achieved,message){
+        this.name=name;
+        this.conds=conds;
+        this.achieved=achieved;
+        this.message;
+    }
+    check() {
+        for (i of this.conds){
+            if (!i) {
+                return false;
+            }
+        }
+        return true;
+    }
+    display(){
+        this.achieved=true;
+    }
+}
+allFruits = new achievement("allfruits",[state.milestones.applegot,state.milestones.orangegot,state.milestones.pineapplegot,state.milestones.watermelongot,state.milestones.dragonfruitgot],false,"You got all the fruits!")
+
 fetch(`${sessionID_url}`,{
     method:"POST"
 })
@@ -313,7 +347,7 @@ function drawgrid(){
     gridCtx.arc(config.board.cellsize/3,config.board.cellsize/3,config.board.cellsize*3/10,Math.PI,1.5*Math.PI);
     gridCtx.stroke();
     gridCtx.beginPath();
-    gridCtx.arc(config.board.cellsize/3,config.board.cellsize*config.board.dimension-config.board.cellsize/3,9,0.5*Math.PI,Math.PI);
+    gridCtx.arc(config.board.cellsize/3,config.board.cellsize*config.board.dimension-config.board.cellsize/3,config.board.cellsize*3/10,0.5*Math.PI,Math.PI);
     gridCtx.stroke();
     gridCtx.beginPath();
     gridCtx.arc(config.board.cellsize*config.board.dimension-config.board.cellsize/3,config.board.cellsize*config.board.dimension-config.board.cellsize/3,config.board.cellsize*3/10,0,0.5*Math.PI);
@@ -346,6 +380,7 @@ function first(){
     document.getElementById("shawarma").innerText=0
     state.powers.powersOnBoard=[]
     state.score.causeofdeath='alive'
+
     powers(state)
     snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height);
     powerCtx.clearRect(0,0,powerCanvas.width,powerCanvas.height);
@@ -775,12 +810,14 @@ document.addEventListener('keydown',(event)=> {
 })
 
 window.addEventListener('resize',(event)=>{
-    snakeCanvas.height = Math.ceil(window.innerHeight*4/5);
-    snakeCanvas.width = Math.ceil(window.innerHeight*4/5)
-    gridCanvas.height = Math.ceil(window.innerHeight*4/5);
-    gridCanvas.width = Math.ceil(window.innerHeight*4/5);
-    powerCanvas.height = Math.ceil(window.innerHeight*4/5);
-    powerCanvas.width = Math.ceil(window.innerHeight*4/5);
+    neededdim = Math.min(Math.ceil(window.innerHeight*4/5),Math.ceil(window.innerWidth*4/5));
+    allCanvases.height = neededdim;
+    allCanvases.width = neededdim;
+    snakeCanvas.height = neededdim;
+    snakeCanvas.width = neededdim;
+    gridCanvas.height = neededdim;
+    powerCanvas.height = neededdim;
+    powerCanvas.width = neededdim;
     if (!state.game.started) {
         first();
     }
