@@ -1,6 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Bitcount+Grid+Double:wght@100..900&display=swap');
 
+
+
+/* Class styles */
+
 .snaketext{
     font-family: "Bitcount Grid Double", system-ui;
     font-size: 4rem;
@@ -46,6 +50,20 @@
   font-weight: 400;
   font-style: normal;
 }
+
+.final-score {
+    display: table-cell;
+    padding-right: 20px;
+}
+
+.stat {
+    text-align: right;
+}
+
+
+
+/* Tag styles. */
+
 body {
     background-image: url("bg.jpg");
     background-size: cover;
@@ -55,6 +73,11 @@ input {
     border-radius: 2px;
     border: 1px solid #053e80;
 }
+
+
+
+/* ID styles */
+
 
 #title {
     margin-bottom: 0;
@@ -127,53 +150,7 @@ input {
     justify-content: center;
     align-items: center;
 }
-/*
-#canvases {
-    position: relative;
-    width: 600px;
-    height: 600px;
-    text-align: center;
-}
-#snake-canvas {
-    position: absolute;
-    top: 200px;
-    left: 200px;
-    z-index: 3;
-}
-#power-canvas {
-    position: absolute;
-    top: 200px;
-    left: 200px;
-    z-index: 2;
-}
-#grid-canvas {
-    position: absolute;
-    top: 200px;
-    left: 200px;
-    z-index: 1;
-}
 
-#game-top {
-    display: flex;
-    gap: 20px;
-    justify-content: center;
-    align-items: flex-start;
-}
-#game {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 20px;
-}
-*/
-#current-score{
-    top: 25%;
-}
-
-.current-score {
-    display: table-cell;
-    padding-right: 20px;
-}
 
 #score {
     display: block;
@@ -197,61 +174,60 @@ input {
     position: relative;
     width: 600px;
     height: 600px;
+    margin: 0 auto;
 }
+
 #snake-canvas {
     position: absolute;
     top: 0;
     left: 0;
+    margin: auto;
     z-index: 2;
 }
 #power-canvas {
     position: absolute;
     top: 0;
     left: 0;
+    margin: auto;
     z-index: 1;
 }
 #grid-canvas {
     position: absolute;
     top: 0;
     left: 0;
+    margin: auto;
     z-index: 0;
 }
 #game-top {
     display: flex;
     gap: 20px;
     align-items: flex-start;
+    padding-left: 0;
+    padding-right: 0;
 }
-#game {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 20px;
-}
-
 
 #current-score{
     top: 25%;
 }
 
-.current-score,.final-score {
-    display: table-cell;
-    padding-right: 20px;
-}
 
 #current-score {
     border: 1px solid black;
     border-radius: 10px;
     background-color: white;
     align-items: center;
+    width: 80%;
+    align-self: flex-start;
 }
 
 #score-table {
     margin: 10px auto;
+    width: 80%;
 }
 
 #score-table td {
-    padding-right: 20px;
-    padding-left: 20px;
+    padding-right: 15px;
+    padding-left: 15px;
 }
 
 #score {

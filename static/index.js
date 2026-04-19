@@ -8,6 +8,7 @@ function show(shown,hidden) {
 let checkbutton = document.getElementById("username-check");
 let feedback = document.getElementById("feedback-message");
 
+
 checkbutton.addEventListener('click',(event)=>{
     // what happens when user clicks the "Continue" button next to the username field
     let username = document.getElementById("username").value;
