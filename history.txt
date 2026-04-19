@@ -70,3 +70,13 @@ time,sessionID,username,score,cause,duration,timeimmune,speduptime
 2026-04-19_17:04:48,S3068,aritromycin,10,wall,11,0,5
 2026-04-19_17:05:02,S3068,aritromycin,22,wall,33,10,8
 2026-04-19_17:18:46,S3068,aritromycin,6,wall,12,0,0
+2026-04-19_18:05:22,0,aritromycin,19,self,16,0,4
+2026-04-19_18:13:04,0,aritromycin,13,wall,20,0,11
+2026-04-19_18:13:26,0,aritromycin,15,wall,22,0,2
+2026-04-19_18:15:17,0,aritromycin,15,wall,26,17,10
+2026-04-19_18:29:03,0,aritromycin,28,wall,43,0,14
+2026-04-19_18:42:37,0,aritromycin,3,wall,1,0,0
+2026-04-19_18:42:41,0,aritromycin,11,wall,11,0,0
+2026-04-19_18:42:54,0,aritromycin,11,wall,23,10,12
+2026-04-19_18:45:11,0,aritromycin,3,wall,1,0,0
+2026-04-19_18:45:22,0,aritromycin,5,wall,1,0,0

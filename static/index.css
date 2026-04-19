@@ -140,8 +140,8 @@ input {
     left: 50%;
     transform: translateX(-50%);
     width: 60%;
-    background-color: rgba(0, 0, 0, 0.5);
-    background-color: #fefefe;
+    background-color: #0e4241;
+    color: #ffffff;
     margin: auto;
     padding: 10px;
     overflow: auto;
@@ -238,8 +238,8 @@ input {
     left: 50%;
     transform: translateX(-50%);
     width: 40%;
-    background-color: rgba(0, 0, 0, 0.5);
-    background-color: #fefefe;
+    background-color: #0e4241;
+    color: #ffffff;
     margin: auto;
     padding: 10px;
     overflow: auto;

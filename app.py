@@ -1,10 +1,10 @@
-from flask import Flask, jsonify, request, render_template
+from flask import Flask, jsonify, request, render_template, send_from_directory
 
 app = Flask(__name__,template_folder=".")
 
 @app.route("/")
 def login_page():
-    return render_template("index.html")
+    return send_from_directory(".","index.html")
 
 @app.route("/username",methods=["POST"])
 def check_username():
