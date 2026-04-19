@@ -342,6 +342,8 @@ function first(){
     document.getElementById("length").innerText=state.score.length
     document.getElementById("max-score").innerText=state.score.maxscore
     document.getElementById("duration").innerText=state.score.duration.survived
+    document.getElementById("chocolate").innerText=0
+    document.getElementById("shawarma").innerText=0
     state.powers.powersOnBoard=[]
     state.score.causeofdeath='alive'
     powers(state)
@@ -594,9 +596,19 @@ function updateTimers(state) {
     state.score.duration.survived=Math.floor((Date.now()-state.game.startTime)/1000)
 }
 function updateUI(state){
+    let chocolatetime = 0
+    if (state.powers.chocolate.started && (Date.now()-state.powers.chocolate.startTime)/1000 <= config.time.chocolate.duration) {
+        chocolatetime = Math.floor(config.time.chocolate.duration-(Date.now()-state.powers.chocolate.startTime)/1000)
+    } 
+    let shawarmatime = 0
+    if (state.powers.shawarma.started && (Date.now()-state.powers.shawarma.startTime)/1000 <= config.time.immunity.duration) {
+        shawarmatime = Math.floor(config.time.immunity.duration-(Date.now()-state.powers.shawarma.startTime)/1000)
+    } 
     document.getElementById("length").innerText=state.score.score
     document.getElementById("max-score").innerText=state.score.maxscore
     document.getElementById("duration").innerText=state.score.duration.survived
+    document.getElementById("chocolate").innerText=chocolatetime
+    document.getElementById("shawarma").innerText=shawarmatime
 }
 function drawSnake(state,dead) {
     let turnbuffer,body,direction
