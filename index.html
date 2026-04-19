@@ -38,31 +38,79 @@
                     <li>Pick up powerups and avoid debuffs!</li>
                     <li>The game ends if the snake collides with itself, or with the walls .... or if you win!</li>
                     </ul>
-                    <button id="start-game" type="button">Start game!</button>
+                    <button id="start-game" type="button" class="btn btn-success m-1">Start game!</button>
                 </div>
             </div>
         </div>
-        <div id="game" style="display:none;">
-            <div id="game-top">
-                <div id="canvases">
-                    <canvas id="snake-canvas" width="600" height="600"></canvas>
-                    <canvas id="power-canvas" width="600" height="600"></canvas>
-                    <canvas id="grid-canvas" width="600" height="600"></canvas>
+        <div id="game" style="display:none;" class="container">
+            <div class="row">
+                <div id="left-area" class="col">
+                    <table id="fruits-table" class="mytext">
+                        <tr>
+                            <td><img src="static/mystery.png" height="80" width="80"></td>
+                            <td><img src="static/mystery.png" height="80" width="80"></td>
+                            <td><img src="static/mystery.png" height="80" width="80"></td>
+                        </tr>
+                            <td><img src="static/mystery.png" height="80" width="80"></td>
+                            <td><img src="static/mystery.png" height="80" width="80"></td>
+                        <tr>
+
+                        </tr>
+                    </table>
                 </div>
-                <fieldset id="current-score" >
-                    <div style="display: table;">
-                        <p class="current-score">length</p>
-                        <p class="current-score">max-score</p>
+                <div id="game-top" class="col-lg">
+                    <div id="canvases" class="justify-content-center align-items-center">
+                        <canvas id="snake-canvas" width="600" height="600"></canvas>
+                        <canvas id="power-canvas" width="600" height="600"></canvas>
+                        <canvas id="grid-canvas" width="600" height="600"></canvas>
                     </div>
-                    <div style="display: table;">
-                        <p id="length" class="current-score"></p>
-                        <p id="max-score" class="current-score"></p>
-                    </div>
-                    <div style="display: table;">
-                        <p id="duration" class="current-score"></p>
-                        <p id="achievements" class="current-score"></p>
-                    </div>
-                </fieldset>
+                </div>
+                <div id="scorearea" class="col">
+                    <fieldset id="current-score" >
+                        <div>
+                            <table id="score-table" class="mytext">
+                                <tr>
+                                    <th scope="row">LENGTH</th>
+                                    <td id="length"></td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">TIME</th>
+                                    <td id="duration"></td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">HIGH SCORE</th>
+                                    <td id="max-score"></td>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><img src="static/chocolate.png"> TIMER</th>
+                                    <td id="chocolate"></td>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><img src="static/shawarma.png"> TIMER</th>
+                                    <td id="shawarma"></td>
+                                </tr>
+                            </table>
+                        </div>
+                        <!--
+                        <div style="display: table;">
+                            <p class="current-score">length</p>
+                            <p class="current-score">max-score</p>
+                        </div>
+                        <div style="display: table;">
+                            <p id="length" class="current-score"></p>
+                            <p id="max-score" class="current-score"></p>
+                        </div>
+                        <div style="display: table;">
+                            <p id="duration" class="current-score"></p>
+                            <p id="achievements" class="current-score"></p>
+                        </div>
+                        <div style="display: table;">
+                            <p id="chocolate" class="current-score"></p>
+                            <p id="shawarma" class="current-score"></p>
+                        </div>
+                        -->
+                    </fieldset>
+                </div>
             </div>
         </div>
         <div id="score" style="display:none;">
