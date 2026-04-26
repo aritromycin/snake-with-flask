@@ -6,7 +6,11 @@
     <head>
 
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+<<<<<<< HEAD
         <link rel="stylesheet" href="/static/index.css">
+=======
+        <link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
+>>>>>>> 8e8102efcf0c057d3efbdfc0feffc0153e092731
         
         <title>Testing page showing</title>
 
@@ -47,12 +51,21 @@
                 <div id="left-area" class="col-3 justify-content-center">
                     <table id="fruits-table" class="mytext">
                         <tr>
+<<<<<<< HEAD
                             <td><img src="/static/mystery.png" height="80" width="80"></td>
                             <td><img src="/static/mystery.png" height="80" width="80"></td>
                             <td><img src="/static/mystery.png" height="80" width="80"></td>
                         </tr>
                             <td><img src="/static/mystery.png" height="80" width="80"></td>
                             <td><img src="/static/mystery.png" height="80" width="80"></td>
+=======
+                            <td><img src="static/mystery.png" height="80" width="80"></td>
+                            <td><img src="static/mystery.png" height="80" width="80"></td>
+                            <td><img src="static/mystery.png" height="80" width="80"></td>
+                        </tr>
+                            <td><img src="static/mystery.png" height="80" width="80"></td>
+                            <td><img src="static/mystery.png" height="80" width="80"></td>
+>>>>>>> 8e8102efcf0c057d3efbdfc0feffc0153e092731
                         <tr>
 
                         </tr>
@@ -65,7 +78,11 @@
                         <canvas id="grid-canvas" class="justify-content-center"></canvas>
                     </div>
                 </div>
+<<<<<<< HEAD
                 <div id="scorearea" class="col-3 justify-content-start d-flex flex-column">
+=======
+                <div id="scorearea" class="col-3 justify-content-center d-flex">
+>>>>>>> 8e8102efcf0c057d3efbdfc0feffc0153e092731
                     <fieldset id="current-score">
                         <div>
                             <table id="score-table" class="mytext">
@@ -81,6 +98,7 @@
                                     <th scope="row">HIGH SCORE</th>
                                     <td id="max-score" class="stat"></td>
                                 </tr>
+<<<<<<< HEAD
                             </table>
                         </div>
                     </fieldset>
@@ -97,10 +115,41 @@
                                 </tr>
                             </table>
                         </div>
+=======
+                                <tr>
+                                    <th scope="row"><img src="static/chocolate.png"> TIMER</th>
+                                    <td id="chocolate" class="stat"></td>
+                                </tr>
+                                <tr>
+                                    <th scope="row"><img src="static/shawarma.png"> TIMER</th>
+                                    <td id="shawarma" class="stat"></td>
+                                </tr>
+                            </table>
+                        </div>
+                        <!--
+                        <div style="display: table;">
+                            <p class="current-score">length</p>
+                            <p class="current-score">max-score</p>
+                        </div>
+                        <div style="display: table;">
+                            <p id="length" class="current-score"></p>
+                            <p id="max-score" class="current-score"></p>
+                        </div>
+                        <div style="display: table;">
+                            <p id="duration" class="current-score"></p>
+                            <p id="achievements" class="current-score"></p>
+                        </div>
+                        <div style="display: table;">
+                            <p id="chocolate" class="current-score"></p>
+                            <p id="shawarma" class="current-score"></p>
+                        </div>
+                        -->
+>>>>>>> 8e8102efcf0c057d3efbdfc0feffc0153e092731
                     </fieldset>
                 </div>
             </div>
         </div>
+<<<<<<< HEAD
         <div id="score" class="mytext flex-column justify-content-center" style="display:none;">
             <table id="score-table-final" class="text-center" width="80%">
                 <tr>
@@ -120,12 +169,16 @@
             </table>
             <button id="restart-game" type="button" class="btn btn-success m-1">Restart</button>
         <!--
+=======
+        <div id="score" style="display:none;">
+>>>>>>> 8e8102efcf0c057d3efbdfc0feffc0153e092731
         <div style="display: table;">
         <p id="final-length" class="final-score"></p>
         <p id="final-max-score" class="final-score"></p></div>
         <div style="display: table;">
         <p id="final-duration" class="final-score"></p>
         <p id="final-achievements" class="final-score"></p></div>
+<<<<<<< HEAD
         -->
         </div>
         <script>
@@ -139,6 +192,21 @@
         </script>
         <script src="/static/index.js"></script>
         <script src="/static/game.js"></script>
+=======
+        <button id="restart-game" type="button">Restart</button>
+        </div>
+        <script>
+            username_check_url = "{{ url_for('check_username') }}"
+            password_check_url = "{{ url_for('password_verify') }}"
+        </script>
+        <script>
+            sessionID_url = "{{ url_for('find_sessionID')}}"
+            score_url="{{ url_for('score')}}"
+            scoreboard_url="{{ url_for('scoreboard')}}"
+        </script>
+        <script src="{{ url_for('static', filename='index.js') }}"></script>
+        <script src="{{ url_for('static', filename='game.js') }}"></script>
+>>>>>>> 8e8102efcf0c057d3efbdfc0feffc0153e092731
     </body>
 </html>
 

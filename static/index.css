@@ -140,8 +140,13 @@ input {
     left: 50%;
     transform: translateX(-50%);
     width: 60%;
+<<<<<<< HEAD
     background-color: #0e4241;
     color: #ffffff;
+=======
+    background-color: rgba(0, 0, 0, 0.5);
+    background-color: #fefefe;
+>>>>>>> 8e8102efcf0c057d3efbdfc0feffc0153e092731
     margin: auto;
     padding: 10px;
     overflow: auto;
@@ -238,17 +243,28 @@ input {
     left: 50%;
     transform: translateX(-50%);
     width: 40%;
+<<<<<<< HEAD
     background-color: #0e4241;
     color: #ffffff;
+=======
+    background-color: rgba(0, 0, 0, 0.5);
+    background-color: #fefefe;
+>>>>>>> 8e8102efcf0c057d3efbdfc0feffc0153e092731
     margin: auto;
     padding: 10px;
     overflow: auto;
     border: 1px solid black;
+<<<<<<< HEAD
     border-radius: 5px;
+=======
+>>>>>>> 8e8102efcf0c057d3efbdfc0feffc0153e092731
     justify-content: center;
     align-items: center;
 }
 
+<<<<<<< HEAD
 .final-figures {
     color: #fc8617;
 }
+=======
+>>>>>>> 8e8102efcf0c057d3efbdfc0feffc0153e092731
