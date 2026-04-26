@@ -65,7 +65,7 @@
                         <canvas id="grid-canvas" class="justify-content-center"></canvas>
                     </div>
                 </div>
-                <div id="scorearea" class="col-3 justify-content-center d-flex">
+                <div id="scorearea" class="col-3 justify-content-start d-flex flex-column">
                     <fieldset id="current-score">
                         <div>
                             <table id="score-table" class="mytext">
@@ -81,13 +81,19 @@
                                     <th scope="row">HIGH SCORE</th>
                                     <td id="max-score" class="stat"></td>
                                 </tr>
+                            </table>
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <div>
+                            <table id="timer-table">
                                 <tr>
-                                    <th scope="row"><img src="static/chocolate.png"> TIMER</th>
-                                    <td id="chocolate" class="stat"></td>
+                                    <td><image src="/static/chocolate.png"></td>
+                                    <td><image id="chocolate-timer"></td>
                                 </tr>
                                 <tr>
-                                    <th scope="row"><img src="static/shawarma.png"> TIMER</th>
-                                    <td id="shawarma" class="stat"></td>
+                                    <td><image src="/static/shawarma.png"></td>
+                                    <td><image id="shawarma-timer"></td>
                                 </tr>
                             </table>
                         </div>
@@ -95,21 +101,39 @@
                 </div>
             </div>
         </div>
-        <div id="score" style="display:none;">
+        <div id="score" class="mytext flex-column justify-content-center" style="display:none;">
+            <table id="score-table-final" class="text-center" width="80%">
+                <tr>
+                    <th width="50%">Final score</th>
+                    <th width="50%">Time survived</th>
+                </tr>
+                <tr class="snaketext final-figures">
+                    <td id="final-length"></td>
+                    <td id="final-duration"></td>
+                </tr>
+                <tr>
+                    <th colspan="2">High score</th>
+                </tr>
+                <tr>
+                    <td colspan="2" class="snaketext final-figures" id="final-max-score"></td>
+                </tr>
+            </table>
+            <button id="restart-game" type="button" class="btn btn-success m-1">Restart</button>
+        <!--
         <div style="display: table;">
         <p id="final-length" class="final-score"></p>
         <p id="final-max-score" class="final-score"></p></div>
         <div style="display: table;">
         <p id="final-duration" class="final-score"></p>
         <p id="final-achievements" class="final-score"></p></div>
-        <button id="restart-game" type="button">Restart</button>
+        -->
         </div>
         <script>
             username_check_url = "/username"
             password_check_url = "/verify"
         </script>
         <script>
-            sessionID_url = "/sessionTD"
+            sessionID_url = "/sessionID"
             score_url="/score"
             scoreboard_url="/scoreboard"
         </script>

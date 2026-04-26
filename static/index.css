@@ -244,7 +244,11 @@ input {
     padding: 10px;
     overflow: auto;
     border: 1px solid black;
+    border-radius: 5px;
     justify-content: center;
     align-items: center;
 }
 
+.final-figures {
+    color: #fc8617;
+}

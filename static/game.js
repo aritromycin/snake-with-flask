@@ -71,6 +71,7 @@ class chocolatepower extends power{
         if(!state.powers.chocolate.started){
             state.powers.chocolate.time=config.time.chocolate.duration;
             state.powers.chocolate.started=true
+            document.getElementById("chocolate-timer").src = "/static/timers/timer-10.png"
         }
         else{
             state.score.duration.spedup+=Math.floor((Date.now()-state.powers.chocolate.startTime)/1000)
@@ -88,6 +89,7 @@ class shawarmapower extends power{
         if(!state.powers.shawarma.started){
             state.powers.shawarma.time=config.time.immunity.duration;
             state.powers.shawarma.started=true
+            document.getElementById("shawarma-timer").src = "/static/timers/timer-10.png"
         }
         else{
             state.score.duration.immune+=Math.floor((Date.now()-state.powers.shawarma.startTime)/1000)
@@ -186,6 +188,17 @@ const config={
         pineapple:"/static/pineapple.png",
         watermelon:"/static/watermelon.png",
         dragonfruit:"/static/dragonfruit.png",
+        timer10:"static/timers/timer-10.png",
+        timer9:"static/timers/timer-9.png",
+        timer8:"static/timers/timer-8.png",
+        timer7:"static/timers/timer-7.png",
+        timer6:"static/timers/timer-6.png",
+        timer5:"static/timers/timer-5.png",
+        timer4:"static/timers/timer-4.png",
+        timer3:"static/timers/timer-3.png",
+        timer2:"static/timers/timer-2.png",
+        timer1:"static/timers/timer-1.png",
+        timer0:"static/timers/timer-0.png"
     },
     directions:{
         "0,-1":"U",
@@ -376,8 +389,8 @@ function first(){
     document.getElementById("length").innerText=state.score.length
     document.getElementById("max-score").innerText=state.score.maxscore
     document.getElementById("duration").innerText=state.score.duration.survived
-    document.getElementById("chocolate").innerText=0
-    document.getElementById("shawarma").innerText=0
+    document.getElementById("chocolate-timer").src="/static/timers/timer-0.png"
+    document.getElementById("shawarma-timer").src="/static/timers/timer-0.png"
     state.powers.powersOnBoard=[]
     state.score.causeofdeath='alive'
 
@@ -516,7 +529,7 @@ function drawpowers(state) {
     }
 }
 async function showscore(state) {
-    document.getElementById("score").style.display=''
+    document.getElementById("score").style.display='flex'
     document.getElementById("final-length").innerHTML=state.score.score
     document.getElementById("final-max-score").innerText=state.score.maxscore
     document.getElementById("final-duration").innerText=state.score.duration.survived
@@ -633,17 +646,17 @@ function updateTimers(state) {
 function updateUI(state){
     let chocolatetime = 0
     if (state.powers.chocolate.started && (Date.now()-state.powers.chocolate.startTime)/1000 <= config.time.chocolate.duration) {
-        chocolatetime = Math.floor(config.time.chocolate.duration-(Date.now()-state.powers.chocolate.startTime)/1000)
+        chocolatetime = Math.ceil(config.time.chocolate.duration-(Date.now()-state.powers.chocolate.startTime)/1000)
     } 
     let shawarmatime = 0
     if (state.powers.shawarma.started && (Date.now()-state.powers.shawarma.startTime)/1000 <= config.time.immunity.duration) {
-        shawarmatime = Math.floor(config.time.immunity.duration-(Date.now()-state.powers.shawarma.startTime)/1000)
+        shawarmatime = Math.ceil(config.time.immunity.duration-(Date.now()-state.powers.shawarma.startTime)/1000)
     } 
     document.getElementById("length").innerText=state.score.score
     document.getElementById("max-score").innerText=state.score.maxscore
     document.getElementById("duration").innerText=state.score.duration.survived
-    document.getElementById("chocolate").innerText=chocolatetime
-    document.getElementById("shawarma").innerText=shawarmatime
+    document.getElementById("chocolate-timer").src=`/static/timers/timer-${chocolatetime}.png`
+    document.getElementById("shawarma-timer").src=`/static/timers/timer-${shawarmatime}.png`
 }
 function drawSnake(state,dead) {
     let turnbuffer,body,direction
