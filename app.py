@@ -1,16 +1,16 @@
-from flask import Flask, jsonify, request, render_template
+from flask import Flask, jsonify, request,send_from_directory
 
 app = Flask(__name__,template_folder=".")
 
 @app.route("/")
 def login_page():
-    return render_template("index.html")
+    return send_from_directory(".","index.html")
 
 @app.route("/username",methods=["POST"])
 def check_username():
     data = request.get_json()
     username = data.get("username")
-    with open("text_files/user_data.txt","r+") as f:
+    with open("./text_files/user_data.txt","r+") as f:
         for line in f:
             L = line.split(",")
             if username == L[0]:
@@ -24,7 +24,7 @@ def password_verify():
     data = request.get_json()
     username = data.get("username")
     password = data.get("password")
-    with open("text_files/user_data.txt","r+") as f:
+    with open("./text_files/user_data.txt","r+") as f:
         for line in f:
             L = line.split(",")
             if username == L[0]:
@@ -34,13 +34,13 @@ def password_verify():
                     data_return = {"status":"incorrect_password"}
                 return jsonify(data_return)
     data_return = {"status":"new_account"}
-    with open("text_files/user_data.txt","a") as f:
+    with open("./text_files/user_data.txt","a") as f:
         f.write(username+","+password+"\n")
     return jsonify(data_return)
         
 @app.route("/sessionID",methods=["POST"])
 def find_sessionID():
-    with open("history.txt","r") as f:
+    with open("./text_files/history.txt","r") as f:
         lines=f.readlines()
         if len(lines)>1:
             L=lines[-1].strip().split(",")
@@ -53,30 +53,10 @@ def find_sessionID():
 def score():
     data=request.get_json()
     duration=data.get("duration")
-    with open("history.txt","a") as f:
-        f.write(f"{data.get("timestamp")},{data.get("sessionID")},{data.get("username")},{data.get("score")},{data.get("causeofdeath")},{duration.get("survived")},{duration.get("immune")},{duration.get("spedup")}\n")
+    with open("./text_files/history.txt","a") as f:
+        f.write(f"{data.get('timestamp')},{data.get('sessionID')},{data.get('username')},{data.get('score')},{data.get('causeofdeath')},{duration.get('survived')},{duration.get('immune')},{duration.get('spedup')}\n")
     return jsonify(data)
-
-@app.route('/scoreboard',methods=["POST"])
-def scoreboard():
-    with open("history.txt","r") as f:
-        maxscore=0
-        lines=f.readlines()
-        firstline=lines[0].strip().split(',')
-        lastline=lines[-1].strip().split(',')
-        sessionID=lastline[1]
-        for line in lines:
-            L=line.strip().split(',')
-            if L[1]==sessionID:
-                maxscore=max(maxscore,int(L[3]))
-        data_return={}
-        for i in range(len(firstline)):
-            data_return[firstline[i]]=lastline[i]
-        data_return["maxscore"]=f"{maxscore}"
-        return jsonify(data_return)
-        
 
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0",port=8000,debug=True)
-

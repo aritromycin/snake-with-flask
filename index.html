@@ -5,8 +5,8 @@
 
     <head>
 
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-        <link rel="stylesheet" href="{{ url_for('static', filename='index.css') }}">
+        <link href="/static/css/bootstrap_css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="/static/css/index.css">
         
         <title>Testing page showing</title>
 
@@ -47,12 +47,12 @@
                 <div id="left-area" class="col-3 justify-content-center">
                     <table id="fruits-table" class="mytext">
                         <tr>
-                            <td><img src="static/mystery.png" height="80" width="80"></td>
-                            <td><img src="static/mystery.png" height="80" width="80"></td>
-                            <td><img src="static/mystery.png" height="80" width="80"></td>
+                            <td><img src="/static/miscellaneous/mystery.png" height="80" width="80"></td>
+                            <td><img src="/static/miscellaneous/mystery.png" height="80" width="80"></td>
+                            <td><img src="/static/miscellaneous/mystery.png" height="80" width="80"></td>
                         </tr>
-                            <td><img src="static/mystery.png" height="80" width="80"></td>
-                            <td><img src="static/mystery.png" height="80" width="80"></td>
+                            <td><img src="/static/miscellaneous/mystery.png" height="80" width="80"></td>
+                            <td><img src="/static/miscellaneous/mystery.png" height="80" width="80"></td>
                         <tr>
 
                         </tr>
@@ -82,11 +82,11 @@
                                     <td id="max-score" class="stat"></td>
                                 </tr>
                                 <tr>
-                                    <th scope="row"><img src="static/chocolate.png"> TIMER</th>
+                                    <th scope="row"><img src="/static/powers/chocolate.png"> TIMER</th>
                                     <td id="chocolate" class="stat"></td>
                                 </tr>
                                 <tr>
-                                    <th scope="row"><img src="static/shawarma.png"> TIMER</th>
+                                    <th scope="row"><img src="/static/powers/shawarma.png"> TIMER</th>
                                     <td id="shawarma" class="stat"></td>
                                 </tr>
                             </table>
@@ -123,16 +123,15 @@
         <button id="restart-game" type="button">Restart</button>
         </div>
         <script>
-            username_check_url = "{{ url_for('check_username') }}"
-            password_check_url = "{{ url_for('password_verify') }}"
+            username_check_url = "/username"
+            password_check_url = "/verify"
         </script>
         <script>
-            sessionID_url = "{{ url_for('find_sessionID')}}"
-            score_url="{{ url_for('score')}}"
-            scoreboard_url="{{ url_for('scoreboard')}}"
+            sessionID_url = "/sessionID"
+            score_url="/score"
         </script>
-        <script src="{{ url_for('static', filename='index.js') }}"></script>
-        <script src="{{ url_for('static', filename='game.js') }}"></script>
+        <script src="/static/js/index.js"></script>
+        <script src="/static/js/game.js"></script>
     </body>
 </html>
 

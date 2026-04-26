@@ -1,11 +1,10 @@
 #!/bin/bash
 #add analytics outside 1 also
-[[ ! -f "history.txt" ]] && echo "Time,SessionID,Username,Score,Cause,Duration,Time Immune,speed time" > history.txt
+[[ ! -f "./text_files/history.txt" ]] && echo "Time,SessionID,Username,Score,Cause,Duration,Time Immune,speed time" > ./text_files/history.txt
 echo "Hello!"
 n=-2
 invop="Please enter a valid option."
 selop="Please select an option: "
-#fix autoabort when n is string
 while [[ $n != "0" ]]
 do
     echo "1. Look up user data"
@@ -25,18 +24,16 @@ do
             if [[ $n1 == "1" ]]; then
                 echo -n "Please enter username: "
                 read username
-                awk -F, -v user="$username" 'NR>=2 && $3==user {print $1 " SCORE: " $4}' history.txt | tail -n 5
+                awk -F, -v user="$username" 'NR>=2 && $3==user {print $1 " SCORE: " $4}' ./text_files/history.txt | tail -n 5
             elif [[ $n1 == "2" ]]; then
                 echo -n "Please enter username: "
                 read username
-                awk -F, -v user="$username" -f analytics.awk history.txt
+                awk -F, -v user="$username" -f analytics.awk ./text_files/history.txt
             elif [[ $n1 == "0" ]]; then
                 continue
             else
                 echo $invop
             fi
-            unset n1
-            unset usernames
         done
     elif [[ $n == "2" ]]; then
         while true; do
@@ -52,10 +49,11 @@ do
                 echo -n "Are you sure you want to delete all entries of this timestamp '$timestamp'? [Y/n]"
                 read confirm
                 while [[ $confirm != "Y" && $confirm != "n" ]]; do
+                    read confirm
                     echo $invop
                 done
                 if [[ $confirm == "Y" ]]; then
-                    sed -i "/^$timestamp,/d" history.txt
+                    sed -i "/^$timestamp,/d" ./text_files/history.txt
                     break
                 elif [[ $confirm == "n" ]]; then
                     continue
@@ -69,7 +67,7 @@ do
                 echo $invop
             done
             if [[ $confirm == "Y" ]]; then
-                awk -F, -v user="$username" '$3==user {next} {print}' history.txt > t1.txt && mv t1.txt history.txt
+                awk -F, -v user="$username" '$3==user {next} {print}' ./text_files/history.txt > t1.txt && mv t1.txt ./text_files/history.txt
                 break
             elif [[ $confirm == "n" ]]; then
                 continue
@@ -81,7 +79,7 @@ do
                     echo $invop
                 done
                 if [[ $confirm == "Y" ]]; then
-                    sed -nE '/^([0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])_(0[0-9]|1[0-9]|2[0-3]):(0[0-9]|[1-5][0-9]):(0[0-9]|[1-5][0-9])),(S[0-9]+),([^,]+),([0-9]+),([^,]+),([0-9]+),([0-9]+),([0-9]+)$/p' history.txt >t2.txt && mv t2.txt history.txt
+                    sed -nE '/^([0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])_(0[0-9]|1[0-9]|2[0-3]):(0[0-9]|[1-5][0-9]):(0[0-9]|[1-5][0-9])),(S[0-9]+),([^,]+),([0-9]+),([^,]+),([0-9]+),([0-9]+),([0-9]+)$/p' ./text_files/history.txt >t2.txt && mv t2.txt ./text_files/history.txt
                     break
                 elif [[ $confirm == "n" ]]; then
                     continue
@@ -91,20 +89,20 @@ do
             else
                 echo $invop
             fi
-            unset n2
         done
     elif [[ $n == "3" ]]; then
-        while true; do
-            let lc=$(awk 'END {print NR}' history.txt)
-            if (($lc<10)); then
+            let lc=$(awk 'END {print NR}' ./text_files/history.txt)
+            if (($lc<12)); then
                 echo "There aren't enough entries to backup(<10)"
             else
-                echo "reached"
-                head -n -10 history.txt >> backup.txt 
-                tail -n 10 history.txt > t3.txt && mv t3.txt history.txt
+                ts=$(date +"%Y-%m-%d_%H-%M-%S")
+                name=(./text_files/history_${ts}.txt)
+                head -n -10 ./text_files/history.txt |tail -n +2 >> $name 
+                gzip $name
+                head -n 1 ./text_files/history.txt > ./text_files/t3.txt
+                tail -n 10 ./text_files/history.txt >> ./text_files/t3.txt 
+                mv ./text_files/t3.txt ./text_files/history.txt
             fi
-            unset lc
-        done
     elif [[ $n == "4" ]]; then
         while true; do
             echo "1.Sort by timestamp"
@@ -117,29 +115,28 @@ do
             echo -n $selop
             read n4
             if [[ $n4 == "1" ]] ; then
-                head -1 history.txt > t4.txt
-                tail -n +2 history.txt | sort -n -t ',' -k1,1 >> t4.txt && mv t4.txt history.txt
+                head -1 ./text_files/history.txt > ./text_files/t4.txt
+                tail -n +2 ./text_files/history.txt | sort -n -t ',' -k1,1 >> ./text_files/t4.txt && mv ./text_files/t4.txt ./text_files/history.txt
             elif [[ $n4 == "2" ]]; then
-                head -1 history.txt > t4.txt
-                tail -n +2 history.txt | sort -n -t ',' -k3,3 >> t4.txt && mv t4.txt history.txt
+                head -1 ./text_files/history.txt > ./text_files/t4.txt
+                tail -n +2 ./text_files/history.txt | sort -n -t ',' -k3,3 >> ./text_files/t4.txt && mv ./text_files/t4.txt ./text_files/history.txt
             elif [[ $n4 == "3" ]]; then
-                head -1 history.txt > t4.txt
-                tail -n +2 history.txt | sort -n -t ',' -k4,4 >> t4.txt && mv t4.txt history.txt
+                head -1 ./text_files/history.txt > ./text_files/t4.txt
+                tail -n +2 ./text_files/history.txt | sort -n -t ',' -k4,4 >> ./text_files/t4.txt && mv ./text_files/t4.txt ./text_files/history.txt
             elif [[ $n4 == "4" ]]; then
-                head -1 history.txt > t4.txt
-                tail -n +2 history.txt | sort -n -t ',' -k6,6 >> t4.txt && mv t4.txt history.txt
+                head -1 ./text_files/history.txt > ./text_files/t4.txt
+                tail -n +2 ./text_files/history.txt | sort -n -t ',' -k6,6 >> ./text_files/t4.txt && mv ./text_files/t4.txt ./text_files/history.txt
             elif [[ $n4 == "5" ]]; then
-                head -1 history.txt > t4.txt
-                tail -n +2 history.txt | sort -n -t ',' -k7,7 >> t4.txt && mv t4.txt history.txt
+                head -1 ./text_files/history.txt > ./text_files/t4.txt
+                tail -n +2 ./text_files/history.txt | sort -n -t ',' -k7,7 >> ./text_files/t4.txt && mv ./text_files/t4.txt ./text_files/history.txt
             elif [[ $n4 == "6" ]]; then
-                head -1 history.txt > t4.txt
-                tail -n +2 history.txt | sort -n -t ',' -k8,8 >> t4.txt && mv t4.txt history.txt
+                head -1 ./text_files/history.txt > ./text_files/t4.txt
+                tail -n +2 ./text_files/history.txt | sort -n -t ',' -k8,8 >> ./text_files/t4.txt && mv ./text_files/t4.txt ./text_files/history.txt
             elif [[ $n4 == "0" ]]; then
                 break
             else
                 echo $invop
             fi
-            unset n4
         done
     elif [[ $n == "0" ]];  then
         break
