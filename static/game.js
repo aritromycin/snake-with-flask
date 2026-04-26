@@ -71,10 +71,7 @@ class chocolatepower extends power{
         if(!state.powers.chocolate.started){
             state.powers.chocolate.time=config.time.chocolate.duration;
             state.powers.chocolate.started=true
-<<<<<<< HEAD
             document.getElementById("chocolate-timer").src = "/static/timers/timer-10.png"
-=======
->>>>>>> 8e8102efcf0c057d3efbdfc0feffc0153e092731
         }
         else{
             state.score.duration.spedup+=Math.floor((Date.now()-state.powers.chocolate.startTime)/1000)
@@ -92,10 +89,7 @@ class shawarmapower extends power{
         if(!state.powers.shawarma.started){
             state.powers.shawarma.time=config.time.immunity.duration;
             state.powers.shawarma.started=true
-<<<<<<< HEAD
             document.getElementById("shawarma-timer").src = "/static/timers/timer-10.png"
-=======
->>>>>>> 8e8102efcf0c057d3efbdfc0feffc0153e092731
         }
         else{
             state.score.duration.immune+=Math.floor((Date.now()-state.powers.shawarma.startTime)/1000)
@@ -163,7 +157,6 @@ const config={
         Fruits:["apple","orange","pineapple","watermelon","dragonfruit"]
     },
     imagepaths:{
-<<<<<<< HEAD
         snake_head_D:"/static/snake-head-down.png",
         snake_head_U:"/static/snake-head-up.png",
         snake_head_L:"/static/snake-head-left.png",
@@ -206,39 +199,6 @@ const config={
         timer2:"static/timers/timer-2.png",
         timer1:"static/timers/timer-1.png",
         timer0:"static/timers/timer-0.png"
-=======
-        snake_head_D:"static/snake-head-down.png",
-        snake_head_U:"static/snake-head-up.png",
-        snake_head_L:"static/snake-head-left.png",
-        snake_head_R:"static/snake-head-right.png",
-        snake_head_UL:"static/snake-head-UL.png",
-        snake_head_UR:"static/snake-head-UR.png",
-        snake_head_DL:"static/snake-head-DL.png",
-        snake_head_DR:"static/snake-head-DR.png",
-        snake_head_LU:"static/snake-head-LU.png",
-        snake_head_RU:"static/snake-head-RU.png",
-        snake_head_LD:"static/snake-head-LD.png",
-        snake_head_RD:"static/snake-head-RD.png",
-        corner_UL_RD:"static/corner-UL-RD.png",
-        corner_UR_LD:"static/corner-UR-LD.png",
-        corner_DL_RU:"static/corner-DL-RU.png",
-        corner_DR_LU:"static/corner-DR-LU.png",
-        body_hor:"static/body-hor.png",
-        body_ver:"static/body-ver.png",
-        tail_D:"static/tail-down.png",
-        tail_L:"static/tail-left.png",
-        tail_R:"static/tail-right.png",
-        tail_U:"static/tail-up.png",
-        apple:"static/apple.png",
-        milkshake:"static/milkshake.png",
-        shawarma:"static/shawarma.png",
-        chocolate:"static/chocolate.png",
-        messfood:"static/messfood.png",
-        orange:"static/orange.png",
-        pineapple:"static/pineapple.png",
-        watermelon:"static/watermelon.png",
-        dragonfruit:"static/dragonfruit.png",
->>>>>>> 8e8102efcf0c057d3efbdfc0feffc0153e092731
     },
     directions:{
         "0,-1":"U",
@@ -429,13 +389,8 @@ function first(){
     document.getElementById("length").innerText=state.score.length
     document.getElementById("max-score").innerText=state.score.maxscore
     document.getElementById("duration").innerText=state.score.duration.survived
-<<<<<<< HEAD
     document.getElementById("chocolate-timer").src="/static/timers/timer-0.png"
     document.getElementById("shawarma-timer").src="/static/timers/timer-0.png"
-=======
-    document.getElementById("chocolate").innerText=0
-    document.getElementById("shawarma").innerText=0
->>>>>>> 8e8102efcf0c057d3efbdfc0feffc0153e092731
     state.powers.powersOnBoard=[]
     state.score.causeofdeath='alive'
 
@@ -574,11 +529,7 @@ function drawpowers(state) {
     }
 }
 async function showscore(state) {
-<<<<<<< HEAD
     document.getElementById("score").style.display='flex'
-=======
-    document.getElementById("score").style.display=''
->>>>>>> 8e8102efcf0c057d3efbdfc0feffc0153e092731
     document.getElementById("final-length").innerHTML=state.score.score
     document.getElementById("final-max-score").innerText=state.score.maxscore
     document.getElementById("final-duration").innerText=state.score.duration.survived
@@ -695,30 +646,17 @@ function updateTimers(state) {
 function updateUI(state){
     let chocolatetime = 0
     if (state.powers.chocolate.started && (Date.now()-state.powers.chocolate.startTime)/1000 <= config.time.chocolate.duration) {
-<<<<<<< HEAD
         chocolatetime = Math.ceil(config.time.chocolate.duration-(Date.now()-state.powers.chocolate.startTime)/1000)
     } 
     let shawarmatime = 0
     if (state.powers.shawarma.started && (Date.now()-state.powers.shawarma.startTime)/1000 <= config.time.immunity.duration) {
         shawarmatime = Math.ceil(config.time.immunity.duration-(Date.now()-state.powers.shawarma.startTime)/1000)
-=======
-        chocolatetime = Math.floor(config.time.chocolate.duration-(Date.now()-state.powers.chocolate.startTime)/1000)
-    } 
-    let shawarmatime = 0
-    if (state.powers.shawarma.started && (Date.now()-state.powers.shawarma.startTime)/1000 <= config.time.immunity.duration) {
-        shawarmatime = Math.floor(config.time.immunity.duration-(Date.now()-state.powers.shawarma.startTime)/1000)
->>>>>>> 8e8102efcf0c057d3efbdfc0feffc0153e092731
     } 
     document.getElementById("length").innerText=state.score.score
     document.getElementById("max-score").innerText=state.score.maxscore
     document.getElementById("duration").innerText=state.score.duration.survived
-<<<<<<< HEAD
     document.getElementById("chocolate-timer").src=`/static/timers/timer-${chocolatetime}.png`
     document.getElementById("shawarma-timer").src=`/static/timers/timer-${shawarmatime}.png`
-=======
-    document.getElementById("chocolate").innerText=chocolatetime
-    document.getElementById("shawarma").innerText=shawarmatime
->>>>>>> 8e8102efcf0c057d3efbdfc0feffc0153e092731
 }
 function drawSnake(state,dead) {
     let turnbuffer,body,direction

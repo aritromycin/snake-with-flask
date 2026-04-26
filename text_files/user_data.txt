@@ -1,7 +1,2 @@
 aritromycin,12ar12ar
-<<<<<<< HEAD
 Bhavesh_Jayanthi,Fahhhhhh
-=======
-Bhavesh_Jayanthi,Fahhhhhh
-sushant>:(,effu
->>>>>>> 8e8102efcf0c057d3efbdfc0feffc0153e092731
