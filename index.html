@@ -8,8 +8,8 @@
 
     <head>
 
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-        <link rel="stylesheet" href="/static/index.css">
+        <link href="/static/css/bootstrap_css/bootstrap.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="/static/css/index.css">
         
         <title>Testing page showing</title>
 
@@ -32,6 +32,7 @@
             </div>
         </fieldset>
         </div>
+        <div id="backdrop" style="display:none;"></div>
         <div id="rules-modal" style="display:none;" class="mytext">
             <div id="rules">
                 <h2 class="rules-heading">Rules</h2>
@@ -50,12 +51,12 @@
                 <div id="left-area" class="col-md-3 col-12 justify-content-center">
                     <table id="fruits-table" class="mytext">
                         <tr>
-                            <td><img src="/static/mystery.png" class="my-image"></td>
-                            <td><img src="/static/mystery.png" class="my-image"></td>
-                            <td><img src="/static/mystery.png" class="my-image"></td>
+                            <td><img src="/static/miscellaneous/mystery.png" class="fruitimage" id="apple"></td>
+                            <td><img src="/static/miscellaneous/mystery.png" class="fruitimage" id="orange"></td>
+                            <td><img src="/static/miscellaneous/mystery.png" class="fruitimage" id="pineapple"></td>
                         </tr>
-                            <td><img src="/static/mystery.png" class="my-image"></td>
-                            <td><img src="/static/mystery.png" class="my-image"></td>
+                            <td><img src="/static/miscellaneous/mystery.png" class="fruitimage" id="watermelon"></td>
+                            <td><img src="/static/miscellaneous/mystery.png" class="fruitimage" id="dragonfruit"></td>
                         <tr>
 
                         </tr>
@@ -68,7 +69,7 @@
                         <canvas id="grid-canvas" class="justify-content-center"></canvas>
                     </div>
                 </div>
-                <div id="scorearea" class="col-md-3 col-12 justify-content-start d-flex flex-column">
+                <div id="scorearea" class="col-md-3 col-12 justify-content-start d-flex flex-column align-items-center">
                     <fieldset id="current-score">
                         <div>
                             <table id="score-table" class="mytext">
@@ -87,16 +88,16 @@
                             </table>
                         </div>
                     </fieldset>
-                    <fieldset>
+                    <fieldset id="timer-field">
                         <div>
                             <table id="timer-table">
-                                <tr>
-                                    <td><image src="/static/chocolate.png"></td>
-                                    <td><image id="chocolate-timer"></td>
+                                <tr class="text-center">
+                                    <td><img class="timerimage" src="/static/powers/chocolate.png"></td>
+                                    <td><img class="timerimage" id="chocolate-timer"></td>
                                 </tr>
-                                <tr>
-                                    <td><image src="/static/shawarma.png"></td>
-                                    <td><image id="shawarma-timer"></td>
+                                <tr class="text-center">
+                                    <td><img class="timerimage" src="/static/powers/shawarma.png"></td>
+                                    <td><img class="timerimage" id="shawarma-timer"></td>
                                 </tr>
                             </table>
                         </div>
@@ -138,10 +139,9 @@
         <script>
             sessionID_url = "/sessionID"
             score_url="/score"
-            scoreboard_url="/scoreboard"
         </script>
-        <script src="/static/index.js"></script>
-        <script src="/static/game.js"></script>
+        <script src="/static/js/index.js"></script>
+        <script src="/static/js/game.js"></script>
     </body>
 </html>
 

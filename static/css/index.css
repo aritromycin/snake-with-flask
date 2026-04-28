@@ -1,26 +1,22 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Bitcount+Grid+Double:wght@100..900&display=swap');
-
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/static/fonts/Space_Grotesk/SpaceGrotesk-VariableFont_wght.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Bitcount Grid Double";
+  src: url("/static/fonts/Bitcount_Grid_Double/BitcountGridDouble-VariableFont_CRSV\,ELSH\,ELXP\,slnt\,wght.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
 
 
 /* Class styles */
 
 .snaketext{
     font-family: "Bitcount Grid Double", system-ui;
-    font-size: 4rem;
-    font-optical-sizing: auto;
-    font-weight: 400;
-    font-style: normal;
-    font-variation-settings:
-        "slnt" 0,
-        "CRSV" 0.5,
-        "ELSH" 0,
-        "ELXP" 0;
-}
-
-.headertext{
-    font-family: "Bitcount Grid Double", system-ui;
-    font-size: 1rem;
+    font-size: calc(0.12*min(90vw,80vh));
     font-optical-sizing: auto;
     font-weight: 400;
     font-style: normal;
@@ -33,7 +29,7 @@
 
 .snakesubtext{
     font-family: "Bitcount Grid Double", system-ui;
-    font-size: 2rem;
+    font-size: calc(0.05*min(90vw,80vh));
     font-optical-sizing: auto;
     font-weight: 300;
     font-style: normal;
@@ -46,6 +42,7 @@
 
 .mytext {
   font-family: "Space Grotesk", sans-serif;
+  font-size: calc(0.03*min(90vw,80vh));
   font-optical-sizing: auto;
   font-weight: 400;
   font-style: normal;
@@ -60,16 +57,22 @@
     text-align: right;
 }
 
-.my-image {
+.fruitimage {
     width: 100%;
     max-width: 80px;
     height: auto;
 }
 
+.timerimage {
+    width: 50%;
+    max-width: 50px;
+}
+
 /* Tag styles. */
 
 body {
-    background-image: url("bg.jpg");
+    background-image: url("/static/miscellaneous/bg.jpg");
+    background-attachment: fixed;
     background-size: cover;
 }
 
@@ -138,6 +141,17 @@ table {
     z-index: 0;
 }
 
+#backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    opacity: 0.6;
+    background-color: #000000;
+    z-index: 999;
+}
+
 
 #rules-modal {
     display: block;
@@ -179,52 +193,37 @@ table {
     align-items: center;
 }
 
-/*
-#canvases {
+ #canvases {
     position: relative;
-    height: min(80vh,100%);
-    aspect-ratio: 1/1;
-    margin: 0 auto;
-    flex: 0 0 auto;
-
-}
-    */
-
-#canvases {
-    position: relative;
-    width: 100%;
-    max-width: 600px;
+    display: grid;
+    justify-content: center;
+    align-items: center;
+    width: min(90vw, 80vh);
     aspect-ratio: 1 / 1;
-    margin-left: auto;
-    margin-right: auto;
+    margin: 0 auto;
+
 }
+
 
 #snake-canvas {
     position: absolute;
-    top: 0;
-    left: 0;
-    margin: auto;
+    transform: translate(calc(0.0125*min(90vw, 80vh)),0);
     z-index: 2;
 }
 #power-canvas {
     position: absolute;
-    top: 0;
-    left: 0;
-    margin: auto;
+    transform: translate(calc(0.0125*min(90vw, 80vh)),0);
     z-index: 1;
 }
 #grid-canvas {
     position: absolute;
-    top: 0;
-    left: 0;
-    margin: auto;
+    transform: translate(calc(0.0125*min(90vw, 80vh)),0);
     z-index: 0;
 }
 #game-top {
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 80vh;
     gap: 20px;
     padding-left: 0;
     padding-right: 0;
@@ -241,11 +240,25 @@ table {
     background-color: white;
     align-items: center;
     width: 80%;
-    align-self: flex-start;
+}
+
+#timer-field {
+    border: 1px solid black;
+    border-radius: 10px;
+    background-color: white;
+    align-items: center;
+    width: 80%;
+    margin-top: 10%;
+}
+
+#timer-table {
+    text-align: center;
+    margin: 10% auto;
+    width: 80%;
 }
 
 #score-table {
-    margin: 10px auto;
+    margin: 10% auto;
     width: 80%;
 }
 
@@ -272,21 +285,3 @@ table {
     justify-content: center;
     align-items: center;
 }
-
-#left-area, #scorearea {
-    min-width: 0px;
-}
-
-#fruits-table td {
-    width: 33%;
-    padding: 2px;
-}
-
-.final-figures {
-    color: #fc8617;
-}
-
-#left-area { background: rgba(255,0,0,0.1); }
-#game-top { background: rgba(0,255,0,0.1); }
-#canvases { border: 2px solid black; }
-#scorearea { background: rgba(0,0,255,0.1); }

@@ -8,16 +8,30 @@ let powerCtx = powerCanvas.getContext("2d");
 let sessionID
 let restartbutton=document.getElementById("restart-game")
 
-let neededdim = Math.min(Math.ceil(window.innerHeight*4/5),Math.ceil(window.innerWidth*4/5));
-
-allCanvases.style.height = neededdim+"px";
-allCanvases.style.width = neededdim+"px";
-snakeCanvas.height = neededdim;
-snakeCanvas.width = neededdim;
-gridCanvas.height = neededdim;
-gridCanvas.width = neededdim;
-powerCanvas.height = neededdim;
-powerCanvas.width = neededdim;
+function initialSizing(){
+    const rect = allCanvases.getBoundingClientRect();
+    const size = Math.round(Math.min(rect.width, rect.height));
+    if (size === 0) return;
+    [snakeCanvas, gridCanvas, powerCanvas].forEach(c => {
+        c.width  = size;
+        c.height = size;
+        c.style.width  = size + 'px';
+        c.style.height = size + 'px';
+        c.style.top  = '0px';
+        c.style.left = '0px';
+    });
+    console.log("aa")
+}
+// let neededdim = Math.min(Math.ceil(window.innerHeight*4/5),Math.ceil(window.innerWidth*4/5));
+// console.log(neededdim)
+// // allCanvases.style.height = neededdim+"px";
+// // allCanvases.style.width = neededdim+"px";
+// snakeCanvas.height = neededdim;
+// snakeCanvas.width = neededdim;
+// gridCanvas.height = neededdim;
+// gridCanvas.width = neededdim;
+// powerCanvas.height = neededdim;
+// powerCanvas.width = neededdim;
 class power{
     constructor(name,time_left=config.time.poweruptime){
         this.name=name
@@ -46,6 +60,10 @@ class fruitpower extends power{
     }
     apply(state,tail){
         state.snake.body.push([tail[0],tail[1]])
+        if(config.fruit.Fruits.indexOf(this.name)==state.powers.fruitstage-1){
+            state.powers.fruitstage+=1
+        }
+        document.getElementById(config.fruit.Fruits[state.powers.fruitstage-2]).src=config.imagepaths[config.fruit.Fruits[state.powers.fruitstage-2]]
     }
 }
 class milkshakepower extends power{
@@ -157,48 +175,37 @@ const config={
         Fruits:["apple","orange","pineapple","watermelon","dragonfruit"]
     },
     imagepaths:{
-        snake_head_D:"/static/snake-head-down.png",
-        snake_head_U:"/static/snake-head-up.png",
-        snake_head_L:"/static/snake-head-left.png",
-        snake_head_R:"/static/snake-head-right.png",
-        snake_head_UL:"/static/snake-head-UL.png",
-        snake_head_UR:"/static/snake-head-UR.png",
-        snake_head_DL:"/static/snake-head-DL.png",
-        snake_head_DR:"/static/snake-head-DR.png",
-        snake_head_LU:"/static/snake-head-LU.png",
-        snake_head_RU:"/static/snake-head-RU.png",
-        snake_head_LD:"/static/snake-head-LD.png",
-        snake_head_RD:"/static/snake-head-RD.png",
-        corner_UL_RD:"/static/corner-UL-RD.png",
-        corner_UR_LD:"/static/corner-UR-LD.png",
-        corner_DL_RU:"/static/corner-DL-RU.png",
-        corner_DR_LU:"/static/corner-DR-LU.png",
-        body_hor:"/static/body-hor.png",
-        body_ver:"/static/body-ver.png",
-        tail_D:"/static/tail-down.png",
-        tail_L:"/static/tail-left.png",
-        tail_R:"/static/tail-right.png",
-        tail_U:"/static/tail-up.png",
-        apple:"/static/apple.png",
-        milkshake:"/static/milkshake.png",
-        shawarma:"/static/shawarma.png",
-        chocolate:"/static/chocolate.png",
-        messfood:"/static/messfood.png",
-        orange:"/static/orange.png",
-        pineapple:"/static/pineapple.png",
-        watermelon:"/static/watermelon.png",
-        dragonfruit:"/static/dragonfruit.png",
-        timer10:"static/timers/timer-10.png",
-        timer9:"static/timers/timer-9.png",
-        timer8:"static/timers/timer-8.png",
-        timer7:"static/timers/timer-7.png",
-        timer6:"static/timers/timer-6.png",
-        timer5:"static/timers/timer-5.png",
-        timer4:"static/timers/timer-4.png",
-        timer3:"static/timers/timer-3.png",
-        timer2:"static/timers/timer-2.png",
-        timer1:"static/timers/timer-1.png",
-        timer0:"static/timers/timer-0.png"
+        snake_head_D:"/static/snake/snake-head-down.png",
+        snake_head_U:"/static/snake/snake-head-up.png",
+        snake_head_L:"/static/snake/snake-head-left.png",
+        snake_head_R:"/static/snake/snake-head-right.png",
+        snake_head_UL:"/static/snake/snake-head-UL.png",
+        snake_head_UR:"/static/snake/snake-head-UR.png",
+        snake_head_DL:"/static/snake/snake-head-DL.png",
+        snake_head_DR:"/static/snake/snake-head-DR.png",
+        snake_head_LU:"/static/snake/snake-head-LU.png",
+        snake_head_RU:"/static/snake/snake-head-RU.png",
+        snake_head_LD:"/static/snake/snake-head-LD.png",
+        snake_head_RD:"/static/snake/snake-head-RD.png",
+        corner_UL_RD:"/static/snake/corner-UL-RD.png",
+        corner_UR_LD:"/static/snake/corner-UR-LD.png",
+        corner_DL_RU:"/static/snake/corner-DL-RU.png",
+        corner_DR_LU:"/static/snake/corner-DR-LU.png",
+        body_hor:"/static/snake/body-hor.png",
+        body_ver:"/static/snake/body-ver.png",
+        tail_D:"/static/snake/tail-down.png",
+        tail_L:"/static/snake/tail-left.png",
+        tail_R:"/static/snake/tail-right.png",
+        tail_U:"/static/snake/tail-up.png",
+        apple:"/static/powers/apple.png",
+        milkshake:"/static/powers/milkshake.png",
+        shawarma:"/static/powers/shawarma.png",
+        chocolate:"/static/powers/chocolate.png",
+        messfood:"/static/powers/messfood.png",
+        orange:"/static/powers/orange.png",
+        pineapple:"/static/powers/pineapple.png",
+        watermelon:"/static/powers/watermelon.png",
+        dragonfruit:"/static/powers/dragonfruit.png",
     },
     directions:{
         "0,-1":"U",
@@ -250,11 +257,21 @@ let state={
         powerdowncount:0
     },
     milestones:{
-        applegot:false,
-        orangegot:false,
-        pineapplegot:false,
-        watermelongot:false,
-        dragonfruitgot:false
+        get applegot(){
+            return Math.max(0,state.powers.fruitstage-1)
+        },
+        get orangegot(){
+            return Math.max(0,state.powers.fruitstage-2)
+        },
+        get pineapplegot(){
+            return Math.max(0,state.powers.fruitstage-3)
+        },
+        get watermelongot(){
+            return Math.max(0,state.powers.fruitstage-4)
+        },
+        get dragonfruitgot(){
+            return Math.max(0,state.powers.fruitstage-5)
+        }
     },
     score:{
         username:"",
@@ -391,6 +408,11 @@ function first(){
     document.getElementById("duration").innerText=state.score.duration.survived
     document.getElementById("chocolate-timer").src="/static/timers/timer-0.png"
     document.getElementById("shawarma-timer").src="/static/timers/timer-0.png"
+    document.getElementById("apple").src="/static/miscellaneous/mystery.png"
+    document.getElementById("orange").src="/static/miscellaneous/mystery.png"
+    document.getElementById("pineapple").src="/static/miscellaneous/mystery.png"
+    document.getElementById("watermelon").src="/static/miscellaneous/mystery.png"
+    document.getElementById("dragonfruit").src="/static/miscellaneous/mystery.png"
     state.powers.powersOnBoard=[]
     state.score.causeofdeath='alive'
 
@@ -398,17 +420,18 @@ function first(){
     snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height);
     powerCtx.clearRect(0,0,powerCanvas.width,powerCanvas.height);
     drawgrid()
-    for (i in state.snake.body) {
-        if (i == 0) {
-            snakeCtx.drawImage(Images.snake_head_U,config.board.cellsize*state.snake.body[i][0],config.board.cellsize*state.snake.body[i][1],config.board.cellsize,config.board.cellsize);
-        }
-        else if(i<state.snake.body.length-1){
-            snakeCtx.drawImage(Images.body_ver,config.board.cellsize*state.snake.body[i][0],config.board.cellsize*state.snake.body[i][1],config.board.cellsize,config.board.cellsize);
-        }
-        else{
-            snakeCtx.drawImage(Images.tail_U,config.board.cellsize*state.snake.body[i][0],config.board.cellsize*state.snake.body[i][1],config.board.cellsize,config.board.cellsize);
-        }        
-    }
+    drawSnake(state,false);
+    // for (i in state.snake.body) {
+    //     if (i == 0) {
+    //         snakeCtx.drawImage(Images.snake_head_U,config.board.cellsize*state.snake.body[i][0],config.board.cellsize*state.snake.body[i][1],config.board.cellsize,config.board.cellsize);
+    //     }
+    //     else if(i<state.snake.body.length-1){
+    //         snakeCtx.drawImage(Images.body_ver,config.board.cellsize*state.snake.body[i][0],config.board.cellsize*state.snake.body[i][1],config.board.cellsize,config.board.cellsize);
+    //     }
+    //     else{
+    //         snakeCtx.drawImage(Images.tail_U,config.board.cellsize*state.snake.body[i][0],config.board.cellsize*state.snake.body[i][1],config.board.cellsize,config.board.cellsize);
+    //     }        
+    // }
     //document.getElementById("score").innerHTML=scores.score
 }
 function loadImages(paths,onComplete){
@@ -423,15 +446,17 @@ function loadImages(paths,onComplete){
             loaded[key]=true
             nloaded++;
             if(nloaded==Object.keys(paths).length){
+                console.log("came to first")
                 onComplete()
             }
         }
     }
     return images
 }
-let Images=loadImages(config.imagepaths,first)
+let imagesReady = false;
+let Images=loadImages(config.imagepaths,() => { imagesReady = true; })
 function fruitweights(fruitstage){
-    return [fruitstage,Math.max(fruitstage-1,0),Math.max(fruitstage-2,0),Math.max(fruitstage-3,0),Math.max(fruitstage-4,0)]
+    return [Math.pow(fruitstage,3),Math.pow(Math.max(fruitstage-1,0),3),Math.pow(Math.max(fruitstage-2,0),3),Math.pow(Math.max(fruitstage-3,0),3),Math.pow(Math.max(fruitstage-4,0),3)]
 }
 function fruit(){
     let fw=fruitweights(state.powers.fruitstage)
@@ -440,9 +465,6 @@ function fruit(){
     if(state.powers.fruitstage<5){
         for(let wi=0;wi<fw.length;wi++){
             if(r<fw[wi]){
-                if(wi==state.powers.fruitstage-1){
-                    state.powers.fruitstage+=1
-                }
                 return config.fruit.Fruits[wi]
             }
             else{
@@ -528,7 +550,7 @@ function drawpowers(state) {
         state.powers.powersOnBoard[i].make()
     }
 }
-async function showscore(state) {
+function showscore(state) {
     document.getElementById("score").style.display='flex'
     document.getElementById("final-length").innerHTML=state.score.score
     document.getElementById("final-max-score").innerText=state.score.maxscore
@@ -544,14 +566,15 @@ if(state.powers.chocolate.started){
     state.score.duration.spedup+=Math.floor((Date.now()-state.powers.chocolate.startTime)/1000)
 }
 function scorecalc(state) {
-    state.score.duration.survived=Math.floor((Date.now()-state.game.startTime)/1000)
+    cancelAnimationFrame(alpha)
+    state.score.duration.survived=document.getElementById("duration").innerText
     if(state.powers.chocolate.started){
         state.score.duration.spedup+=Math.floor((Date.now()-state.powers.chocolate.startTime)/1000)
     }
     if(state.powers.shawarma.started){
         state.score.duration.immune+=Math.floor((Date.now()-state.powers.shawarma.startTime)/1000)
     }
-    cancelAnimationFrame(alpha)
+    document.getElementById('backdrop').style.display=''
     document.getElementById('score').style.display=''
     showscore(state)
 }
@@ -823,14 +846,25 @@ document.addEventListener('keydown',(event)=> {
 })
 
 window.addEventListener('resize',(event)=>{
-    neededdim = Math.min(Math.ceil(window.innerHeight*4/5),Math.ceil(window.innerWidth*4/5));
-    allCanvases.height = neededdim;
-    allCanvases.width = neededdim;
-    snakeCanvas.height = neededdim;
-    snakeCanvas.width = neededdim;
-    gridCanvas.height = neededdim;
-    powerCanvas.height = neededdim;
-    powerCanvas.width = neededdim;
+    const rect = allCanvases.getBoundingClientRect();
+    const size = Math.round(Math.min(rect.width, rect.height));
+    if (size === 0) return;
+    [snakeCanvas, gridCanvas, powerCanvas].forEach(c => {
+        c.width  = size;
+        c.height = size;
+        c.style.width  = size + 'px';
+        c.style.height = size + 'px';
+        c.style.top  = '0px';
+        c.style.left = '0px';
+    });
+    // neededdim = Math.min(Math.ceil(window.innerHeight*4/5),Math.ceil(window.innerWidth*4/5));
+    // allCanvases.style.height = neededdim + "px";
+    // allCanvases.style.width  = neededdim + "px";
+    // snakeCanvas.height = neededdim;
+    // snakeCanvas.width = neededdim;
+    // gridCanvas.height = neededdim;
+    // powerCanvas.height = neededdim;
+    // powerCanvas.width = neededdim;   
     if (!state.game.started) {
         first();
     }
@@ -854,5 +888,6 @@ window.addEventListener('resize',(event)=>{
 restartbutton.addEventListener('click',()=> {
     state.score.maxscore=Math.max(state.score.maxscore,state.score.score)
     first()
+    document.getElementById('backdrop').style.display='none'
     document.getElementById('score').style.display="none"
 })
