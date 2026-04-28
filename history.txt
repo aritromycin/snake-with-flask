@@ -26,4 +26,7 @@ time,sessionID,username,score,cause,duration,timeimmune,speduptime
 2026-03-24_02:06:15,S1901,bhavesh,42,self,225,46,12
 2026-03-24_07:54:23,S1499,ravi,43,wall,234,13,12
 2026-03-24_07:18:39,S9025,bhavesh,44,self,81,11,26
-2026-03-23_15:40:37,S7508,sam,27,timeout,197,23,52026-04-26_15:24:41,S7509,aritromycin,18,wall,17,10,0
+2026-03-23_15:40:37,S7508,sam,27,timeout,197,23,5
+2026-04-26_15:31:25,S7509,aritromycin,19,wall,39,0,0
+2026-04-26_15:52:31,S7510,aritromycin,3,wall,4,0,0
+2026-04-26_15:52:38,S7510,aritromycin,5,wall,7,0,0
