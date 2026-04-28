@@ -57,13 +57,27 @@ loginbutton.addEventListener('click',(event)=>{
     .then(data => {
         if (data.status == "login_successful") {
             feedback2.innerHTML = `<p style='color:green;'>Login successful! Redirecting to game.</p>`;
-            setTimeout(show,500,"rules-modal","login");
-            setTimeout(show,500,"game","login");
+            // setTimeout(show,500,"rules-modal","login");
+            // setTimeout(show,500,"game","login");
+            // initialSizing()
+            setTimeout(() => {
+                show("rules-modal", "login");
+                show("game", "login");
+                initialSizing();
+                if (imagesReady) first();
+                }, 500)
         }
         else if (data.status == "new_account") {
             feedback2.innerHTML = `<p style='color:green;'>Account creation successful! Redirecting to game.</p>`;
-            setTimeout(show,500,"rules-modal","login");
-            setTimeout(show,500,"game","login");
+            // setTimeout(show,500,"rules-modal","login");
+            // setTimeout(show,500,"game","login");
+            // initialSizing()
+            setTimeout(() => {
+                show("rules-modal", "login");
+                show("game", "login");
+                initialSizing();
+                if (imagesReady) first();
+                }, 500)
         }
         else {
             feedback2.innerHTML = `<p style='color:red;'>Incorrect password. Try again.</p>`

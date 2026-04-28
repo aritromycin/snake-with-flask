@@ -8,16 +8,30 @@ let powerCtx = powerCanvas.getContext("2d");
 let sessionID
 let restartbutton=document.getElementById("restart-game")
 
-let neededdim = Math.min(Math.ceil(window.innerHeight*4/5),Math.ceil(window.innerWidth*4/5));
-
-allCanvases.style.height = neededdim+"px";
-allCanvases.style.width = neededdim+"px";
-snakeCanvas.height = neededdim;
-snakeCanvas.width = neededdim;
-gridCanvas.height = neededdim;
-gridCanvas.width = neededdim;
-powerCanvas.height = neededdim;
-powerCanvas.width = neededdim;
+function initialSizing(){
+    const rect = allCanvases.getBoundingClientRect();
+    const size = Math.round(Math.min(rect.width, rect.height));
+    if (size === 0) return;
+    [snakeCanvas, gridCanvas, powerCanvas].forEach(c => {
+        c.width  = size;
+        c.height = size;
+        c.style.width  = size + 'px';
+        c.style.height = size + 'px';
+        c.style.top  = '0px';
+        c.style.left = '0px';
+    });
+    console.log("aa")
+}
+// let neededdim = Math.min(Math.ceil(window.innerHeight*4/5),Math.ceil(window.innerWidth*4/5));
+// console.log(neededdim)
+// // allCanvases.style.height = neededdim+"px";
+// // allCanvases.style.width = neededdim+"px";
+// snakeCanvas.height = neededdim;
+// snakeCanvas.width = neededdim;
+// gridCanvas.height = neededdim;
+// gridCanvas.width = neededdim;
+// powerCanvas.height = neededdim;
+// powerCanvas.width = neededdim;
 class power{
     constructor(name,time_left=config.time.poweruptime){
         this.name=name
@@ -46,6 +60,10 @@ class fruitpower extends power{
     }
     apply(state,tail){
         state.snake.body.push([tail[0],tail[1]])
+        if(config.fruit.Fruits.indexOf(this.name)==state.powers.fruitstage-1){
+            state.powers.fruitstage+=1
+        }
+        document.getElementById(config.fruit.Fruits[state.powers.fruitstage-2]).src=config.imagepaths[config.fruit.Fruits[state.powers.fruitstage-2]]
     }
 }
 class milkshakepower extends power{
@@ -140,7 +158,7 @@ const config={
             messfood:messfoodpower
         },
         weights:{
-            fruit:20,
+            fruit:2089765,
             milkshake:5,
             chocolate:5,
             shawarma:2,
@@ -237,11 +255,21 @@ let state={
         powerdowncount:0
     },
     milestones:{
-        applegot:false,
-        orangegot:false,
-        pineapplegot:false,
-        watermelongot:false,
-        dragonfruitgot:false
+        get applegot(){
+            return Math.max(0,state.powers.fruitstage-1)
+        },
+        get orangegot(){
+            return Math.max(0,state.powers.fruitstage-2)
+        },
+        get pineapplegot(){
+            return Math.max(0,state.powers.fruitstage-3)
+        },
+        get watermelongot(){
+            return Math.max(0,state.powers.fruitstage-4)
+        },
+        get dragonfruitgot(){
+            return Math.max(0,state.powers.fruitstage-5)
+        }
     },
     score:{
         username:"",
@@ -410,13 +438,15 @@ function loadImages(paths,onComplete){
             loaded[key]=true
             nloaded++;
             if(nloaded==Object.keys(paths).length){
+                console.log("came to first")
                 onComplete()
             }
         }
     }
     return images
 }
-let Images=loadImages(config.imagepaths,first)
+let imagesReady = false;
+let Images=loadImages(config.imagepaths,() => { imagesReady = true; })
 function fruitweights(fruitstage){
     return [fruitstage,Math.max(fruitstage-1,0),Math.max(fruitstage-2,0),Math.max(fruitstage-3,0),Math.max(fruitstage-4,0)]
 }
@@ -427,9 +457,6 @@ function fruit(){
     if(state.powers.fruitstage<5){
         for(let wi=0;wi<fw.length;wi++){
             if(r<fw[wi]){
-                if(wi==state.powers.fruitstage-1){
-                    state.powers.fruitstage+=1
-                }
                 return config.fruit.Fruits[wi]
             }
             else{
@@ -810,14 +837,25 @@ document.addEventListener('keydown',(event)=> {
 })
 
 window.addEventListener('resize',(event)=>{
-    neededdim = Math.min(Math.ceil(window.innerHeight*4/5),Math.ceil(window.innerWidth*4/5));
-    allCanvases.height = neededdim;
-    allCanvases.width = neededdim;
-    snakeCanvas.height = neededdim;
-    snakeCanvas.width = neededdim;
-    gridCanvas.height = neededdim;
-    powerCanvas.height = neededdim;
-    powerCanvas.width = neededdim;
+    const rect = allCanvases.getBoundingClientRect();
+    const size = Math.round(Math.min(rect.width, rect.height));
+    if (size === 0) return;
+    [snakeCanvas, gridCanvas, powerCanvas].forEach(c => {
+        c.width  = size;
+        c.height = size;
+        c.style.width  = size + 'px';
+        c.style.height = size + 'px';
+        c.style.top  = '0px';
+        c.style.left = '0px';
+    });
+    // neededdim = Math.min(Math.ceil(window.innerHeight*4/5),Math.ceil(window.innerWidth*4/5));
+    // allCanvases.style.height = neededdim + "px";
+    // allCanvases.style.width  = neededdim + "px";
+    // snakeCanvas.height = neededdim;
+    // snakeCanvas.width = neededdim;
+    // gridCanvas.height = neededdim;
+    // powerCanvas.height = neededdim;
+    // powerCanvas.width = neededdim;   
     if (!state.game.started) {
         first();
     }
