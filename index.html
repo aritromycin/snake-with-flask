@@ -15,7 +15,7 @@
 
     </head>
 
-    <body>
+    <body id="body">
         <div id="game-header">
             <h1 class="snaketext text-center" id="title">SNAKE</h1>
             <h2 class="snakesubtext text-center" id="subtitle">the classic, reimagined</h2>
@@ -35,32 +35,57 @@
         <div id="backdrop" style="display:none;"></div>
         <div id="rules-modal" style="display:none;" class="mytext">
             <div id="rules">
-                <h2 class="rules-heading">Rules</h2>
+                <h2 id="rules-heading">Rules</h2>
                 <div class="rules-content">
                     <ul>
                     <li>Use WASD or the arrow keys to control which way the snake goes.</li>
                     <li>Pick up powerups and avoid debuffs!</li>
+                    <ul>
+                        <li><b>Fruits</b> increase your length by 1.</li>
+                        <li><b>Milkshakes</b> increase your length by 2.</li>
+                        <li><b>Chocolate</b> speeds you up — be careful!</li>
+                        <li><b>Shawarmas</b> let you go through walls!</li>
+                        <li><b>Mess food</b> decreases your length by 1.</li>
+                    </ul>
                     <li>The game ends if the snake collides with itself, or with the walls .... or if you win!</li>
                     </ul>
-                    <button id="start-game" type="button" class="btn btn-success m-1">Start game!</button>
+                <h2 id="skins-heading">Skins</h2>
+                <div id="skins">
+                    <table id="skins-table">
+                        <tr>
+                            <td>
+                                <button id="classic" type="button" class="btn m-1">Classic</button>
+                            </td>
+                            <td>
+                                <button id="tropical" type="button" class="btn m-1">Tropical</button>
+                            </td>
+                            <td>
+                                <button id="tropical-night" type="button" class="btn m-1">Tropical (night)</button>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                    <br>
+                    <button id="start-game" type="button" class="btn btn-success m-1 d-block mx-auto">Start game!</button>
                 </div>
             </div>
         </div>
         <div id="game" style="display:none;" class="container">
             <div class="row g-0">
-                <div id="left-area" class="col-md-3 col-12 justify-content-center">
+                <div id="left-area" class="col-md-3 col-12 d-flex justify-content-center align-items-start">
+                    <fieldset id="fruits-field">
                     <table id="fruits-table" class="mytext">
                         <tr>
                             <td><img src="/static/miscellaneous/mystery.png" class="fruitimage" id="apple"></td>
                             <td><img src="/static/miscellaneous/mystery.png" class="fruitimage" id="orange"></td>
                             <td><img src="/static/miscellaneous/mystery.png" class="fruitimage" id="pineapple"></td>
                         </tr>
+                        <tr>
                             <td><img src="/static/miscellaneous/mystery.png" class="fruitimage" id="watermelon"></td>
                             <td><img src="/static/miscellaneous/mystery.png" class="fruitimage" id="dragonfruit"></td>
-                        <tr>
-
                         </tr>
                     </table>
+                </fieldset>
                 </div>
                 <div id="game-top" class="col-md-6 col-12 justify-content-center align-items-center d-flex">
                     <div id="canvases">

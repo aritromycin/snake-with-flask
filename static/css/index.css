@@ -71,7 +71,7 @@
 /* Tag styles. */
 
 body {
-    background-image: url("/static/miscellaneous/bg.jpg");
+    background-image: url("/static/miscellaneous/bg_classic.jpg");
     background-attachment: fixed;
     background-size: cover;
 }
@@ -157,12 +157,12 @@ table {
     display: block;
     position: fixed;
     z-index: 1000;
-    top: 30%;
+    top: 50%;
     left: 50%;
-    transform: translateX(-50%);
-    max-width: 500px;
+    transform: translate(-50%,-50%);
+    max-width: 1000px;
     width: 60%;
-    background-color: #0e4241;
+    background-color: #025e22;
     color: #ffffff;
     margin: auto;
     padding: 10px;
@@ -173,14 +173,45 @@ table {
     align-items: center;
 }
 
+#classic{
+    background-color: #a3fc97;
+}
+
+#tropical{
+    background-color: #51e0c6;
+}
+
+#tropical-night {
+    background-color: #5c69f7;
+}
+
+#start-game {
+    border: 2px solid #014a1b;
+}
+
+#skins-table {
+    width: auto;
+}
+
+#fruits-field {
+    background-color: rgb(0,0,0,0.5);
+    width: 80%;
+    border-radius: 10px;
+}
+
+#fruits-table {
+    margin: 10%;
+    width: 80%;
+}
+
 
 #score {
     display: block;
     position: fixed;
     z-index: 1000;
-    top: 30%;
+    top: 50%;
     left: 50%;
-    transform: translateX(-50%);
+    transform: translate(-50%,-50%);
     max-width: 500px;
     width: 60%;
     background-color: rgba(0, 0, 0, 0.5);
@@ -232,6 +263,7 @@ table {
 #current-score{
     top: 25%;
 }
+
 
 
 #current-score {

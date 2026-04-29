@@ -9,7 +9,7 @@ let checkbutton = document.getElementById("username-check");
 let feedback = document.getElementById("feedback-message");
 
 
-checkbutton.addEventListener('click',(event)=>{
+function usernameCheck(){
     // what happens when user clicks the "Continue" button next to the username field
     let username = document.getElementById("username").value;
     document.getElementById("username").readOnly = true;
@@ -35,12 +35,9 @@ checkbutton.addEventListener('click',(event)=>{
     .then(() => {
         document.getElementById("password-box").style.display = 'flex';
     });
-})
+}
 
-let loginbutton = document.getElementById("login-button");
-let feedback2 = document.getElementById("feedback-message-2");
-
-loginbutton.addEventListener('click',(event)=>{
+function passwordCheck(){
     // what happens when user clicks the "Login" button next to the password field
     let username = document.getElementById("username").value;
     let password = document.getElementById("password").value;
@@ -86,11 +83,91 @@ loginbutton.addEventListener('click',(event)=>{
             document.getElementById("password").value = "";
         }
     }); // when username is entered, checks using app.py whether or not it is present in the user_data.txt
+}
+
+function gameStart(){
+    document.getElementById('backdrop').style.display = 'none';
+    document.getElementById('rules-modal').style.display = 'none';
+}
+
+checkbutton.addEventListener('click',(event)=>{
+    usernameCheck();
+})
+
+let loginbutton = document.getElementById("login-button");
+let feedback2 = document.getElementById("feedback-message-2");
+
+loginbutton.addEventListener('click',(event)=>{
+    passwordCheck();
+})
+
+let classic = document.getElementById("classic");
+let tropical = document.getElementById("tropical");
+let tropical_night = document.getElementById("tropical-night");
+let planets = document.getElementById("planets");
+
+classic.addEventListener('click',(event)=>{
+    event.preventDefault();
+    document.getElementById('body').style.backgroundImage = 'url(/static/miscellaneous/bg_classic.jpg)';
+    document.getElementById('game-header').style.color = '#000000';
+    document.getElementById('current-score').style.backgroundColor = '#ffffff';
+    document.getElementById('timer-field').style.backgroundColor = '#ffffff';
+    document.getElementById('rules-modal').style.backgroundColor = '#065c24';
+    state.theme.gridFill = '#c0edab';
+    state.theme.gridLines = '#025e22';
+    document.getElementById('classic').style.border = '2px solid black'
+    document.getElementById('tropical-night').style.border = '';
+    document.getElementById('tropical').style.border = '';
+    drawgrid();
+})
+
+tropical.addEventListener('click',(event)=>{
+    event.preventDefault();
+    document.getElementById('body').style.backgroundImage = 'url(/static/miscellaneous/bg_tropical.jpg)';
+    document.getElementById('game-header').style.color = '#000000';
+    document.getElementById('current-score').style.backgroundColor = '#ffffff';
+    document.getElementById('timer-field').style.backgroundColor = '#ffffff';
+    document.getElementById('rules-modal').style.backgroundColor = '#0e4241';
+    document.getElementById('tropical').style.border = '2px solid black'
+    document.getElementById('tropical-night').style.border = '';
+    document.getElementById('classic').style.border = '';
+    document.getElementById('planets').style.border = '';
+    state.theme.gridFill = '#29f2db';
+    state.theme.gridLines = '#0d9e8d';
+    drawgrid();
+})
+
+tropical_night.addEventListener('click',(event)=>{
+    document.getElementById('body').style.backgroundImage = 'url(/static/miscellaneous/bg_tropical_night.jpg)';
+    document.getElementById('game-header').style.color = '#fcfbd2';
+    document.getElementById('current-score').style.backgroundColor = '#ddd3f5';
+    document.getElementById('timer-field').style.backgroundColor = '#ddd3f5';
+    document.getElementById('rules-modal').style.backgroundColor = '#360e87';
+    document.getElementById('tropical-night').style.border = '2px solid black'
+    document.getElementById('tropical').style.border = '';
+    document.getElementById('classic').style.border = '';
+    state.theme.gridFill = '#b497f7';
+    state.theme.gridLines = '#58487d';
+    drawgrid();
 })
 
 let startbutton = document.getElementById("start-game");
 
 startbutton.addEventListener('click',(event)=>{
-    document.getElementById('backdrop').style.display = 'none';
-    document.getElementById('rules-modal').style.display = 'none';
+    gameStart();
+})
+
+document.addEventListener('keydown',(event)=>{
+    console.log(document.getElementById("rules-modal").style.display)
+    if (event.key=='Enter'){
+        if (document.getElementById("password-box").style.display == 'none'){
+            usernameCheck();
+        }
+        else if (document.getElementById("password-box").style.display == 'flex'){
+            passwordCheck();
+        }
+        else if (document.getElementById("rules-modal").style.display == 'block'){
+            gameStart();
+        }
+    }
 })

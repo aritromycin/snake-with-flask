@@ -296,6 +296,10 @@ let state={
         started:false,
         fpsInterval:config.time.defaultFPSinterval,
         startTime:0
+    },
+    theme:{
+        gridFill:'#c0edab',
+        gridLines:'#0a6b1a'
     }
 }
 
@@ -330,10 +334,10 @@ fetch(`${sessionID_url}`,{
 function drawgrid(){
     gridCtx.clearRect(0,0,gridCanvas.width,gridCanvas.height);
     gridCtx.beginPath();
-    gridCtx.fillStyle = "#c0edab"
+    gridCtx.fillStyle = state.theme.gridFill
     gridCtx.roundRect(0,0,config.board.cellsize*config.board.dimension,config.board.cellsize*config.board.dimension,config.board.cellsize/3);
     gridCtx.fill();
-    gridCtx.strokeStyle = "#0a6b1a"
+    gridCtx.strokeStyle = state.theme.gridLines
     for (let i=0; i <=config.board.cellsize*config.board.dimension; i+=config.board.cellsize) {
         gridCtx.beginPath()
         if (i!=0 && i!=config.board.cellsize*config.board.dimension) {
