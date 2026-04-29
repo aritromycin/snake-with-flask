@@ -63,7 +63,9 @@ class fruitpower extends power{
             state.powers.fruitstage+=1
         }
         //This updates the image on screen on the left side bar.
-        document.getElementById(config.fruit.Fruits[state.powers.fruitstage-2]).src=config.imagepaths[config.fruit.Fruits[state.powers.fruitstage-2]]
+        if(state.powers.fruitstage<7){
+            document.getElementById(config.fruit.Fruits[state.powers.fruitstage-2]).src=config.imagepaths[config.fruit.Fruits[state.powers.fruitstage-2]]
+        }
     }
 }
 class milkshakepower extends power{
@@ -413,7 +415,6 @@ function drawgrid(){
 function first(){
     //Resets everything when the game is started/restarted.
     state.snake.body=config.snake.initialBody.map(a=>{return [...a]}) //Takes each element of initialbody and deep copies them.
-    state.score.score=state.snake.body.length-3
     state.score.duration={
         survived:0,
         immune:0,
@@ -528,6 +529,7 @@ function outofbounds1(coord){
     return false
 }
 function tailgen(state,tail){
+    let free=getfree()
     if(outofbounds1(tail[0]-state.snake.taildirection[0])){
         //If the x coord is out of bounds then it checks if the cell above the previous tail is free and extends there.
         if(free.includes((tail[0]-1)+","+(tail[1]))){
@@ -574,7 +576,7 @@ function tailgen(state,tail){
 function powers(state) {
     let numberofpowers=state.powers.powersOnBoard.length
     let free=getfree()
-    numberofpowersneeded=Math.min(config.powers.maxpowersatonce-numberofpowers,free.length)
+    let numberofpowersneeded=Math.min(config.powers.maxpowersatonce-numberofpowers,free.length)
     for(let i=0;i<numberofpowersneeded;i++){
         //Generates as many powers as are needed
         let keys=Object.keys(config.powers.weights)
@@ -652,7 +654,7 @@ function blinking(){
 
 function scorecalc(state) {
     cancelAnimationFrame(alpha)
-    state.score.duration.survived=document.getElementById("duration").innerText
+    state.score.duration.survived=Number(document.getElementById("duration").innerText)
     if(state.powers.chocolate.started){
         //Adds how much time the chocolate has been active to total time sped up if chocolate was active before death.
         state.score.duration.spedup+=Math.floor((Date.now()-state.powers.chocolate.startTime)/1000)
@@ -691,16 +693,19 @@ function updateSnake(state){
     state.snake.body[0] = [state.snake.body[0][0]+state.snake.direction[0],state.snake.body[0][1]+state.snake.direction[1]];
 }
 function handleCollisions(state){
-    head=state.snake.head
+    let head=state.snake.head
     if(state.snake.body.slice(1).some(x => x[0]==head[0] && x[1]==head[1])){
         //Checks if some part of the body is where the head is supposed to be.
         state.score.causeofdeath="self"
-        scorecalc(state)}
+        scorecalc(state)
+        return
+    }
     if(head[0]<0||head[0]>=20||head[1]<0||head[1]>=20){
         if(!state.powers.shawarma.started){
             //If shawarma isn't active and you go out of bounds
             state.score.causeofdeath="wall"
             scorecalc(state)
+            return
         }
         else{
             //If shawarma is active and you go out of bounds, you come out of the opposite wall.
@@ -724,7 +729,7 @@ function handleCollisions(state){
     }
 }
 function handlePowers(state,tail){
-    head=state.snake.head
+    let head=state.snake.head
     for(let p=state.powers.powersOnBoard.length-1;p>=0;p--){
         if(state.powers.powersOnBoard[p].X==head[0] && state.powers.powersOnBoard[p].Y==head[1]){
             //Checks if you obtained a power and applies it and generates a new one.
@@ -813,9 +818,9 @@ function drawSnake(state,dead) {
         body=state.snake.body
         direction=state.snake.direction
     }
-    dim = config.board.cellsize;
-    for (i in body) {
-        i=Number(i)
+    let dim = config.board.cellsize;
+    for (let idx in body) {
+        let i=Number(idx)
         let curr=body[i]
         if (i == 0) {
             //Draws the head
@@ -893,11 +898,10 @@ function animate() {
     if (elapsed > state.game.fpsInterval) {
         //Movement/cell updation occurs only at an FPS defined by fpsInterval (either default or chocolate-induced).
         then = now - elapsed%state.game.fpsInterval;
-        
-        for(i=0;i<state.powers.powersOnBoard.length;i++){
+        for(let i=0;i<state.powers.powersOnBoard.length;i++){
             state.powers.powersOnBoard[i].time_left--
         }
-        tail=state.snake.tail
+        let tail=state.snake.tail
         update(state,tail)
     }
 }

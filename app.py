@@ -44,9 +44,9 @@ def find_sessionID():
         lines=f.readlines()
         if len(lines)>1:
             L=lines[-1].strip().split(",")
+            sessionid={"sessionID":L[1][1:]}
         else:
-            L="S1"
-        sessionid={"sessionID":L[1][1:]}
+            sessionid={"sessionID":"0"}
         return jsonify(sessionid)
 
 @app.route("/score",methods=["POST"])

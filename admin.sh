@@ -11,7 +11,7 @@ do
     echo "2. Delete entries"
     echo "3. Perform log rotation"
     echo "4. Sort"
-    echo -e "\e[31m0. Exit\e[0m"
+    echo -e "0. Exit"
     echo -n $selop
     read n
     if [[ $n == "1" ]]; then
