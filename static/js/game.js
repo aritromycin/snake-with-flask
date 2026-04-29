@@ -209,6 +209,8 @@ const config={
         pineapple:"/static/powers/pineapple.png",
         watermelon:"/static/powers/watermelon.png",
         dragonfruit:"/static/powers/dragonfruit.png",
+        youwin:"/static/miscellaneous/youwin.png",
+        youwinpressenter:"/static/miscellaneous/youwinpressenter.png"
     },
     headImages:["head_D","head_U","head_L","head_R","head_UL","head_UR","head_DL","head_DR","head_LU","head_RU","head_LD","head_RD","corner_UL_RD","corner_UR_LD","corner_DL_RU","corner_DR_LU"],
     directions:{
@@ -305,7 +307,8 @@ let state={
     game:{
         started:false,
         fpsInterval:config.time.defaultFPSinterval,
-        startTime:0
+        startTime:0,
+        haswon:false
     },
     theme:{
         gridFill:'#c0edab',
@@ -433,6 +436,7 @@ function first(){
     state.snake.taildirection=[0,-1]
     state.snake.turnbuffer=['U']
     state.snake.nextcoords=[]
+    state.game.haswon=false;
     state.game.fpsInterval=config.time.defaultFPSinterval
     document.getElementById("length").innerText=state.score.length
     document.getElementById("max-score").innerText=state.score.maxscore
@@ -609,6 +613,43 @@ function showscore(state) {
         body:JSON.stringify(state.score)
     });
 }
+function checkWin(state){
+    state.game.haswon = true;
+    if (state.snake.body.length == config.board.dimension*config.board.dimension) {
+        console.log("We in here")
+        cancelAnimationFrame(alpha);
+        gridCtx.clearRect(0,0,gridCanvas.width,gridCanvas.height);
+        snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height);
+        powerCtx.clearRect(0,0,powerCanvas.width,powerCanvas.height);
+        blinking();
+        document.addEventListener('keydown',(event)=>{
+            if (state.game.haswon && event.key == "Enter") {
+                state.score.maxscore=config.board.dimension*config.board.dimension;
+                cancelAnimationFrame(beta);
+                gridCtx.clearRect(0,0,gridCanvas.width,gridCanvas.height);
+                snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height);
+                powerCtx.clearRect(0,0,powerCanvas.width,powerCanvas.height);
+                first();
+            }
+        })
+    }
+}
+
+function blinking(){
+    newnow = Date.now();
+    newelapsed = newnow - then;
+    if (newelapsed > config.time.defaultFPSinterval*10){
+        gridCtx.clearRect(0,0,gridCanvas.width,gridCanvas.height);
+        then = newnow-newelapsed%(config.time.defaultFPSinterval*10);
+        gridCtx.drawImage(Images["youwin"],0,0,gridCanvas.width,gridCanvas.height);
+    }
+    else if (newelapsed > config.time.defaultFPSinterval*5){
+        gridCtx.clearRect(0,0,gridCanvas.width,gridCanvas.height);
+        gridCtx.drawImage(Images["youwinpressenter"],0,0,gridCanvas.width,gridCanvas.height);
+    }
+    beta=requestAnimationFrame(blinking);
+}
+
 function scorecalc(state) {
     cancelAnimationFrame(alpha)
     state.score.duration.survived=document.getElementById("duration").innerText
@@ -629,6 +670,7 @@ function update(state,tail) {
     updateSnake(state)
     handleCollisions(state)
     handlePowers(state,tail)
+    checkWin(state)
 }
 function updateSnake(state){  
     //Old things are used when we need to redraw the board upon resizing after death as we update the body to check deathcondition.
