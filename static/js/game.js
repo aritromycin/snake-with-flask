@@ -616,9 +616,8 @@ function showscore(state) {
     });
 }
 function checkWin(state){
-    state.game.haswon = true;
     if (state.snake.body.length == config.board.dimension*config.board.dimension) {
-        console.log("We in here")
+        state.game.haswon = true;
         cancelAnimationFrame(alpha);
         gridCtx.clearRect(0,0,gridCanvas.width,gridCanvas.height);
         snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height);

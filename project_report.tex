@@ -1,0 +1,195 @@
+\documentclass[11pt, oneside]{article}   	% use "amsart" instead of "article" for AMSLaTeX format
+\usepackage{geometry}                		% See geometry.pdf to learn the layout options. There are lots.
+\geometry{letterpaper}                   		% ... or a4paper or a5paper or ... 
+\renewcommand{\familydefault}{\sfdefault}
+%\geometry{landscape}                		% Activate for rotated page geometry
+%\usepackage[parfill]{parskip}    		% Activate to begin paragraphs with an empty line\usepackage{graphicx}				% Use pdf, png, jpg, or eps§ with pdflatex; use eps in DVI mode
+								% TeX will automatically convert eps --> pdf in pdflatex
+								
+%\usepackage{{Gratzer-Color-Scheme}	% Active to color theorems red and lemmas blue
+	
+\usepackage{amssymb}
+\usepackage{forest}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{graphicx}
+\usepackage{wrapfig}
+\usepackage{caption}
+\usepackage{url}
+\captionsetup{font=footnotesize}
+%SetFonts
+
+%SetFonts
+\graphicspath{ {/Users/aritroray/Documents/ssl-all/ssl-project/static/miscellaneous/} }
+
+\tikzstyle{process} = [rectangle, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=orange!30]
+\tikzstyle{arrow} = [thick,->,>=stealth]
+
+\title{\textbf{Snake Stack}}
+\author{Aritro Ray, Bhavesh Jayanthi}
+%\date{}							% Activate to display a given date or no date
+
+\begin{document}
+\maketitle
+%\section{}
+%\subsection{}
+\tableofcontents
+\newpage
+\section{External libraries used}
+For this project, we only needed the following:
+\begin{itemize}
+\item Bootstrap 5 (minified, bundled with project)
+\item Python Flask
+\item Fonts from Google Fonts (bundled with project)
+\begin{itemize}
+\item Bitcount Double 
+\item Space Grotesk 
+\end{itemize}
+\end{itemize}
+Bootstrap 5 was used to streamline design, used along with normal (custom) CSS in order to constrain the game viewport to a(n invisible) grid with columns and rows. Along with this, it was used for centering, and creating more attractive buttons and fields. 
+
+The fonts were used for different purposes: Bitcount Double was used for headings and "large" typography, to evoke a "retro" feeling from the game. Space Grotesk is a sans-serif font that was used for the remainder of the text.
+
+Flask was used as a connecting layer between the frontend and the storage section. 
+
+
+\newpage
+\section{Structure}
+\subsection{Directory}
+The main project directory is organised as follows:\\
+\\
+\begin{forest}
+  for tree={
+  font=\ttfamily\small,
+  grow'=0,
+  child anchor=west,
+  parent anchor=south,
+  anchor=west,
+  calign=first,
+  text width=10cm,     
+  align=left,
+  inner sep=2pt,
+  label distance=6cm,
+  edge path={
+    \noexpand\path [draw, \forestoption{edge}]
+    (!u.south west) +(7.5pt,0) |- node[fill,inner sep=1.25pt] {} (.child anchor)\forestoption{edge label};
+  },
+  before typesetting nodes={
+    if n=1 {insert before={[,phantom]}} {}
+  },
+  fit=band,
+  before computing xy={l=15pt},
+}
+[{\textcolor[HTML]{368CF5}{snake-stack}}, label=right:{\sffamily ... Main directory}
+  [{\textcolor[HTML]{368CF5}{static}}, label=right:{\sffamily ... Static assets}
+     [{\textcolor[HTML]{368CF5}{js}}, label=right:{\sffamily ... JavaScript files}
+       [{\textcolor[HTML]{5E32A8}{game.js}}, label=right:{\sffamily ... Controls the actual game}]
+       [{\textcolor[HTML]{5E32A8}{index.js}}, label=right:{\sffamily ... Controls the pre-game}]
+    ]
+    [{\textcolor[HTML]{368CF5}{css}}, label=right:{\sffamily ... CSS files}
+       [{\textcolor[HTML]{5E32A8}{index.css}}, label=right:{\sffamily ... Controls much of the styling}]
+    ]
+    	[{\textcolor[HTML]{368CF5}{snake}}, label=right:{\sffamily ... Snake body parts}
+	    [{\textcolor[HTML]{5E32A8}{....}}]
+	]
+	[{\textcolor[HTML]{368CF5}{powers}}, label=right:{\sffamily ... Powerups and debuffs}
+	    [{\textcolor[HTML]{5E32A8}{....}}]
+	]
+	[{\textcolor[HTML]{368CF5}{miscellaneous}}, label=right:{\sffamily ... Backgrounds and others}
+	    [{\textcolor[HTML]{5E32A8}{....}}]
+	]
+  ]
+  [{\textcolor[HTML]{368CF5}{text-files}}, label=right:{\sffamily ... Text files used for data storage}
+    [{\textcolor[HTML]{5E32A8}{user-data.txt}}, label=right:{\sffamily ... Stores usernames and passwords}]
+    [{\textcolor[HTML]{5E32A8}{history.txt}}, label=right:{\sffamily ... Stores game history}]
+  ]
+  [{\textcolor[HTML]{5E32A8}{index.html}}, label=right:{\sffamily ... Controls the pre-game}]
+  [{\textcolor[HTML]{5E32A8}{admin.sh}}, label=right:{\sffamily ... Shell script for analytics}]
+  [{\textcolor[HTML]{5E32A8}{analytics.awk}}, label=right:{\sffamily ... Auxiliary to admin.sh}]
+  [{\textcolor[HTML]{5E32A8}{dependencies.txt}}, label=right:{\sffamily ... Contains list of dependencies}]
+  [{\textcolor[HTML]{5E32A8}{app.py}}, label=right:{\sffamily ... Controls all JS-HTML connections}]
+]
+\end{forest}
+In addition to these, there is also this \LaTeX{ }  report, both a .tex and a .pdf file, a .bib file for references and a Makefile for dependency between the two. A \texttt{README.md} file is included for ease of installation and game operation.
+\subsection{Stack communication}
+The bulk of the communication takes place between the HTML/CSS/JS front-end and the Flask layer. 
+\begin{itemize}
+\item When the user enters a username and clicks Continue, a \texttt{POST} request is sent to the \texttt{/username} path, which prompts the \texttt{check\_username} function to check whether the username exists or not. It does so by reading the \texttt{user\_data.txt} file.
+\item When the user enters a password and clicks Login, a \texttt{POST} request is sent to the \texttt{/verify} path, which prompts the \texttt{password\_verify} function to check if the password is valid or not; if the user did not previously exist, it simply writes a new record to \texttt{user\_data.txt}.
+\item At this point, a session ID is created which is 1 more than the previous session ID. When the game ends, a record is created in the following format: \texttt{time, sessionID, username, score, cause, duration, timeimmune, speduptime} , which is then appended to \texttt{history.txt}. if the user chooses to restart, the session ID remains constant. Also, a high score is locally-stored, not in any text file, for a particular session. 
+\item The Bash script only communicates with the text files and NOT with Flask or HTML/CSS/JS. It works with awk to give details of user analytics, and also uses commands such as \texttt{gzip} to backup history. 
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[node distance=2cm]
+\node(frontend)[process]{HTML+CSS+JS};
+\node(mid)[process, below of=frontend]{Flask};
+\node(storage)[process, below of=mid]{Text};
+\node(backend)[process, right of=mid, xshift=2cm]{Bash};
+\draw [arrow] ([xshift=-20pt]frontend) -- ([xshift=-20pt]mid);
+\draw [arrow] ([xshift=20pt]mid) -- ([xshift=20pt]frontend);
+\draw [arrow] ([xshift=-20pt]mid) -- ([xshift=-20pt]storage);
+\draw [arrow] ([xshift=20pt]storage) -- ([xshift=20pt]mid);
+\draw [arrow] (backend) -- (storage);
+\end{tikzpicture}
+\end{center}
+
+\section{Features}
+\begin{itemize}
+\item \textbf{Username and password verification.} This is a simple system that verifies a user's name and password against a flat text file by using Python's inbuilt file read and write methods. If a username exists according to the storage file, the password entered is verified against the same record. If not, a new record is created. Usernames and passwords are stored as simple comma-separated values (\texttt{username, password}).
+\item \textbf{Rules and site skin selection.} When a user logs in, rules will be shown on a modal which simultaneously allows the user to select the appearance of the site (in this version, there are three choices: classic, tropical, and tropical nighttime). The site appearance changes real-time as a user clicks on the buttons. 
+\item \textbf{The game.} The game itself has five main parts:
+\begin{itemize}
+\item \textit{Canvas.} This is made of three canvas elements superimposed on each other — \texttt{grid Canvas}, \texttt{snakeCanvas}, and \texttt{powerCanvas}.  These are used to draw the grid, the snake's body, and the powerups and debuffs respectively. This is also where the main gameplay takes place, using \texttt{requestAnimationFrame()} to create frames at 60 FPS, although the actual movement of the snake itself takes place at 10 FPS. 
+\item \textit{Score tracker.} This displays the current length, the time survived till now, and the high score for the ongoing session. It appears to the right of the game canvas. 
+\item \textit{Timers.} These timers work on image-based frames which "replenish" when a chocolate or a shawarma is consumed; the frames shift and the timers appear to "run out" as time passes.
+\item \textit{Mystery boxes.} These boxes reveal themselves as fruits once the snake manages to consume particular fruits. Revealing all the mystery boxes leads to an achievement: ALL FRUITS.
+\item \textit{Achievements.} This is a scrollable box which progressively fills up with all the achievements that the player has got. The following achievements have been implemented till now:
+\begin{itemize}
+\item All fruits
+\item 25 chocolates
+\item Scores of 50, 100, 200, 300, 400
+\end{itemize}
+\end{itemize}
+\item \textbf{Score display.} When the game ends, another modal displays the final score, time survived, high score for the session, cause of death and timestamp for the start of the session. At this point, the player can choose to restart in the same session (in which case they will also have to play with the same site skin), or reload to log back in with a different session. 
+\end{itemize}
+
+\section{Hurdles}
+Surprisingly, building the most basic version of the game — with no images, and the snake's body represented by circles — was quite easy. The game runs on only one principle: every segment follows the path of the segment before it. The real challenges came in trying to make that game actually playable, with no lags, and handling strange edgecases that seemed to make themselves known only \textit{after} one of us had announced that we had now fixed all the bugs. 
+
+The first bug came up with the introduction of game-sprites. At this time, we created as many "onload" functions as there were images, but an issue came up: the initial snake body wouldn't load until you pressed a key to begin the game! The (admittedly crude) fix for this was to create a \texttt{first} function specifically to draw those images and then paste it separately in the onloads of the respective images. This evolved into our current \texttt{first} function which resets not just images, but all the game parameters, and is called whenever the game is started or restarted. 
+
+The most significant case that we fixed was "key-spamming", or when the user would press several keys in succession; this even had a limited subcase where a user would press a key to turn in the middle of a frame, in which case the turn would only \textit{happen} in the next frame, leading to a huge lag which made the game extremely tiresome. This finally was solved by implementing a \texttt{turnbuffer} which stored the user's keydowns; also, instead of updating the snake's body at 10 FPS, only movement was made to happen at 10 FPS, while turning, etc. were checked at the default 60 FPS. 
+
+\begin{wrapfigure}{l}{0.25\textwidth}
+    \centering
+    \includegraphics[width=0.25\textwidth]{githistory}
+    \caption{The git history for our project. At this point, it resembles spaghetti more than a graph.}
+\end{wrapfigure}
+
+But even this was not enough. One week after implementing this, it transpired that key-spamming was causing a glitch only in a particular case when you started spamming left-up from the very beginning of the game. This would make the snake's head appear "broken" as it rendered the turn from the \textit{previous frame} and not the current one. It took an entire evening to realise that this issue was caused by a (necessary) rule where the \texttt{turnbuffer} would reduce two consecutive identical keypresses (such as up-up) to just one. 
+
+
+The next obstacle was modularising the code. Not having paid much thought to doing this before, we found ourselves confronted with the fact that our code was the digital equivalent of a pigsty and we would have to clean it up if we ourselves were to understand what was going on. The major issue here wasn't the idea of modularising, but rather making it complete. Even after putting everything in classes, JSONs, and functions, the majority of our time went into scouting out variables which had not yet been converted (e.g. \texttt{body} to \texttt{state.snake.body}). For those few hours, we went in a continuous cycle of (fix one variable) $\to$ (reload code) $\to$ (find that another syntax error is taking place because a different variable has not yet been fixed). But once it was done, it really was much easier to isolate and tackle the bugs that came after. 
+
+Because of all these changes — and also because we absolutely did not want to cause bizarre conflicts by working on the same branch — we started making branches out from divergence points \textit{whenever} we wanted to work on different changes. This sounds okay in principle but in practice it led to our repo having more than 10 branches, with some of them converging twice over because one of us wanted to update something that wouldn't work properly without the changes that the other one had implemented. Merging was a nightmare: one particular day about halfway into the project saw us staying up till 3 am simply to fix a merge conflict. Several errors also occurred when we accidentally \textit{did} end up working on the same branch and had to sort out "divergent branch"/"X commits ahead" errors. Before we realised that merging Branch A with Branch B didn't mean Branch A would cease to exist, we also made several "temp" branches for the express purpose of merging (which is why a branch called \texttt{game-testing-bhavesh} exists and has barely any commits in it). (Also, an unknown error occurred when we both, again, accidentally worked on the same branch, which caused all the commits to double when we pulled and pushed to rectify it.)
+
+The most annoying obstacle was undoubtedly CSS and Bootstrap. Positioning everything using \texttt{text-align-center} and \texttt{justify-content-center} in Bootstrap columns seems like it should be easy, but the design elements of the page appeared to have minds of their own as they stubbornly refused to put themselves in the right places... until we remembered \texttt{d-flex}. Even more of a hassle was implementing a resize function so that the page would gracefully respond to window resizing. This itself took around 3 days to correct, which is more time than was required to make the initial version of the game. 
+
+
+
+\section{10 more hours}
+Although we managed to implement more-or-less all of the "standard" features that a game like this should have, there were some other features that would have made the game better but that we had to put at the bottom of the priority list.
+\begin{itemize}
+\item \textbf{Game modes.} Apart from the normal game, we planned on adding some new special modes such as an "Evil Lab" mode in which the \textit{mess food} powerup was much more likely to appear and there was also a "health bar" which would be depleted by \textit{mess food} and replenished by \textit{shawarma}.
+\item \textbf{Snake skins.} The appearance of the snake currently remains unchanged even between site skins. We initially planned on making some skins for the snake, too, but implementing this would either take a) redrawing all the parts, which would be painful, or b) using grayscale in JS and colouring the snake by pixel, which would require some time to plan out. 
+\item \textbf{Password encryption.} Currently, passwords are stored as-is in a text file, which is insecure. Password hashing would have eliminated this issue.
+\item \textbf{User avatars.} Users can currently log in with a password, but user avatars would be an easy feature to implement for personalisation and "polishing" of the game.
+\end{itemize}
+
+\nocite{*}
+
+
+\bibliographystyle{plain}
+\bibliography{refs} 
+
+\end{document}  
