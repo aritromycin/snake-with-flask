@@ -131,7 +131,6 @@ tropical.addEventListener('click',(event)=>{
     document.getElementById('tropical').style.border = '2px solid black'
     document.getElementById('tropical-night').style.border = '';
     document.getElementById('classic').style.border = '';
-    document.getElementById('planets').style.border = '';
     state.theme.gridFill = '#29f2db';
     state.theme.gridLines = '#0d9e8d';
     drawgrid();
