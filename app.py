@@ -49,7 +49,7 @@ def find_sessionID():
             sessionid={"sessionID":"0"}
         return jsonify(sessionid)
 
-@app.route("/score",methods=["POST"])
+@app.route("/save_score",methods=["POST"])
 def score():
     data=request.get_json()
     duration=data.get("duration")

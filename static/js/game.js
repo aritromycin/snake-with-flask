@@ -165,7 +165,7 @@ const config={
             messfood:messfoodpower
         },
         weights:{
-            fruit:209002394,
+            fruit:20,
             milkshake:5,
             chocolate:5,
             shawarma:2,
@@ -482,14 +482,14 @@ function fruitweights(fruitstage){
     //Gives weightage of fruits.
     //Each fruit is unlocked as you obtain the previous fruit.
     //The next fruit in progression is possible but has a lower probability of appearing.
-    return [Math.pow(fruitstage,1),Math.pow(Math.max(fruitstage-1,0),1),Math.pow(Math.max(fruitstage-2,0),1),Math.pow(Math.max(fruitstage-3,0),1),Math.pow(Math.max(fruitstage-4,0),1)]
+    return [Math.pow(fruitstage,3),Math.pow(Math.max(fruitstage-1,0),3),Math.pow(Math.max(fruitstage-2,0),3),Math.pow(Math.max(fruitstage-3,0),3),Math.pow(Math.max(fruitstage-4,0),3)]
 }
 function fruit(){
     let fw=fruitweights(state.powers.fruitstage)
     let total=fw.reduce((w1,w2)=>w1+w2,0)
     //total is the sum of all elements in fw.
     let r=Math.random()*(total)
-    //Geenerates a random fruit based on the weightages given by fruitstages if fruitstage is less than 5, i.e, all the fruits havent been unlocked.
+    //Generates a random fruit based on the weightages given by fruitstages if fruitstage is less than 5, i.e, all the fruits havent been unlocked.
     if(state.powers.fruitstage<=5){
         for(let wi=0;wi<fw.length;wi++){
             //r is a random number from 0 to total. Tf r lies in between 0 and fw[1] then 1st fruit is generated, and so on.
