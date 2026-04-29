@@ -1,9 +1,9 @@
 #!/bin/bash
 #add analytics outside 1 also
-[[ ! -f "./text_files/history.txt" ]] && echo "Time,SessionID,Username,Score,Cause,Duration,Time Immune,speed time" > ./text_files/history.txt
-echo "Hello!"
+[[ ! -f "./text_files/history.txt" ]] && echo "Time,SessionID,Username,Score,Cause,Duration,TimeImmune,speduptime" > ./text_files/history.txt
+echo -e "Hello!"
 n=-2
-invop="Please enter a valid option."
+invop="\e[31mPlease enter a valid option.\e[0m"
 selop="Please select an option: "
 while [[ $n != "0" ]]
 do
@@ -11,7 +11,7 @@ do
     echo "2. Delete entries"
     echo "3. Perform log rotation"
     echo "4. Sort"
-    echo "0. Exit"
+    echo -e "\e[31m0. Exit\e[0m"
     echo -n $selop
     read n
     if [[ $n == "1" ]]; then
@@ -24,15 +24,15 @@ do
             if [[ $n1 == "1" ]]; then
                 echo -n "Please enter username: "
                 read username
-                awk -F, -v user="$username" 'NR>=2 && $3==user {print $1 " SCORE: " $4}' ./text_files/history.txt | tail -n 5
+                awk -F, -v user="$username" 'BEGIN{n=0} NR>=2 && $3==user {n=n+1; print $1 " SCORE: " $4} END{if(n==0){print "This user does not exist!"}}' ./text_files/history.txt | tail -n 5
             elif [[ $n1 == "2" ]]; then
                 echo -n "Please enter username: "
                 read username
                 awk -F, -v user="$username" -f analytics.awk ./text_files/history.txt
             elif [[ $n1 == "0" ]]; then
-                continue
+                break
             else
-                echo $invop
+                echo -e $invop
             fi
         done
     elif [[ $n == "2" ]]; then
@@ -50,7 +50,7 @@ do
                 read confirm
                 while [[ $confirm != "Y" && $confirm != "n" ]]; do
                     read confirm
-                    echo $invop
+                    echo -e $invop
                 done
                 if [[ $confirm == "Y" ]]; then
                     sed -i "/^$timestamp,/d" ./text_files/history.txt
@@ -64,7 +64,7 @@ do
             echo -n "Are you sure you want to delete all entries of this username '$username'? [Y/n]"
             read confirm
             while [[ $confirm != "Y" && $confirm != "n" ]]; do
-                echo $invop
+                echo -e $invop
             done
             if [[ $confirm == "Y" ]]; then
                 awk -F, -v user="$username" '$3==user {next} {print}' ./text_files/history.txt > t1.txt && mv t1.txt ./text_files/history.txt
@@ -76,10 +76,11 @@ do
                 echo -n "Are you sure you want to delete all entries that don't match the format? [Y/n]"
                 read confirm
                 while [[ $confirm != "Y" && $confirm != "n" ]]; do
-                    echo $invop
+                    echo -e $invop
                 done
                 if [[ $confirm == "Y" ]]; then
-                    sed -nE '/^([0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])_(0[0-9]|1[0-9]|2[0-3]):(0[0-9]|[1-5][0-9]):(0[0-9]|[1-5][0-9])),(S[0-9]+),([^,]+),([0-9]+),([^,]+),([0-9]+),([0-9]+),([0-9]+)$/p' ./text_files/history.txt >t2.txt && mv t2.txt ./text_files/history.txt
+                    echo "Time,SessionID,Username,Score,Cause,Duration,Time Immune,speduptime" > t2.txt
+                    sed -nE '/^([0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])_(0[0-9]|1[0-9]|2[0-3]):(0[0-9]|[1-5][0-9]):(0[0-9]|[1-5][0-9])),(S[0-9]+),([^,]+),([0-9]+),([^,]+),([0-9]+),([0-9]+),([0-9]+)$/p' ./text_files/history.txt >>t2.txt && mv t2.txt ./text_files/history.txt
                     break
                 elif [[ $confirm == "n" ]]; then
                     continue
@@ -87,7 +88,7 @@ do
             elif (($n2==0)); then
                 break
             else
-                echo $invop
+                echo -e $invop
             fi
         done
     elif [[ $n == "3" ]]; then
@@ -117,30 +118,36 @@ do
             if [[ $n4 == "1" ]] ; then
                 head -1 ./text_files/history.txt > ./text_files/t4.txt
                 tail -n +2 ./text_files/history.txt | sort -n -t ',' -k1,1 >> ./text_files/t4.txt && mv ./text_files/t4.txt ./text_files/history.txt
+                break
             elif [[ $n4 == "2" ]]; then
                 head -1 ./text_files/history.txt > ./text_files/t4.txt
                 tail -n +2 ./text_files/history.txt | sort -n -t ',' -k3,3 >> ./text_files/t4.txt && mv ./text_files/t4.txt ./text_files/history.txt
+                break
             elif [[ $n4 == "3" ]]; then
                 head -1 ./text_files/history.txt > ./text_files/t4.txt
                 tail -n +2 ./text_files/history.txt | sort -n -t ',' -k4,4 >> ./text_files/t4.txt && mv ./text_files/t4.txt ./text_files/history.txt
+                break
             elif [[ $n4 == "4" ]]; then
                 head -1 ./text_files/history.txt > ./text_files/t4.txt
                 tail -n +2 ./text_files/history.txt | sort -n -t ',' -k6,6 >> ./text_files/t4.txt && mv ./text_files/t4.txt ./text_files/history.txt
+                break
             elif [[ $n4 == "5" ]]; then
                 head -1 ./text_files/history.txt > ./text_files/t4.txt
                 tail -n +2 ./text_files/history.txt | sort -n -t ',' -k7,7 >> ./text_files/t4.txt && mv ./text_files/t4.txt ./text_files/history.txt
+                break
             elif [[ $n4 == "6" ]]; then
                 head -1 ./text_files/history.txt > ./text_files/t4.txt
                 tail -n +2 ./text_files/history.txt | sort -n -t ',' -k8,8 >> ./text_files/t4.txt && mv ./text_files/t4.txt ./text_files/history.txt
+                break
             elif [[ $n4 == "0" ]]; then
                 break
             else
-                echo $invop
+                echo -e $invop
             fi
         done
     elif [[ $n == "0" ]];  then
         break
     else
-        echo $invop
+        echo -e $invop
     fi
 done

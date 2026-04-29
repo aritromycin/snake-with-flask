@@ -8,21 +8,18 @@ BEGIN {
     speedtime = 0;
 }
 
-{
-    if ($3 == user) {
-        sum = sum + $4;
-        sessions = sessions + 1;
-        dur = dur + $6;
-        timeimmune = timeimmune + $7;
-        speedtime = speedtime + $8;
-        if ($5 == "wall") {
-            wall = wall + 1;
-        }
-        else {
-            self = self + 1;
-        }
+NR>1 && $3 == user{
+    sum = sum + $4;
+    sessions = sessions + 1;
+    dur = dur + $6;
+    timeimmune = timeimmune + $7;
+    speedtime = speedtime + $8;
+    if ($5 == "wall") {
+        wall = wall + 1;
     }
-    
+    else {
+        self = self + 1;
+    }
 }
 
 END {

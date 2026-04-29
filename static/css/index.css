@@ -204,8 +204,7 @@ table {
     width: 80%;
 }
 
-
-#score {
+/* #score {
     display: block;
     position: fixed;
     z-index: 1000;
@@ -221,7 +220,7 @@ table {
     border: 1px solid black;
     justify-content: center;
     align-items: center;
-}
+} */
 
  #canvases {
     position: relative;
@@ -259,20 +258,35 @@ table {
     padding-right: 0;
 }
 
-#current-score{
-    top: 25%;
+
+html, body{
+    overflow: hidden;
+    height: 100%;
 }
-
-
-
-#current-score {
+   
+#current-score{
     border: 1px solid black;
     border-radius: 10px;
     background-color: white;
     align-items: center;
     width: 80%;
 }
-
+#achievement-box {
+    height: 40vh;
+    margin-top: 20%;
+    padding-top: 5%;
+    padding-bottom: 5%;
+    border: 1px solid black;
+    border-radius: 10px;
+    background-color: white;
+    align-items: center;
+    width: 80%;
+    overflow: auto;
+    max-height: 40vh;
+}
+#achievements {
+    text-align: center;
+}
 #timer-field {
     border: 1px solid black;
     border-radius: 10px;

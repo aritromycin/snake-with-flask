@@ -72,7 +72,7 @@
         </div>
         <div id="game" style="display:none;" class="container">
             <div class="row g-0">
-                <div id="left-area" class="col-md-3 col-12 d-flex justify-content-center align-items-start">
+                <div id="left-area" class="col-md-3 col-12 d-flex flex-column justify-content-start align-items-start">
                     <fieldset id="fruits-field">
                     <table id="fruits-table" class="mytext">
                         <tr>
@@ -85,7 +85,14 @@
                             <td><img src="/static/miscellaneous/mystery.png" class="fruitimage" id="dragonfruit"></td>
                         </tr>
                     </table>
-                </fieldset>
+                    </fieldset>
+                    <fieldset id="achievement-box">
+                        <div id="achievements">
+                            <h2 class="mytext"><b>Achievements</b></h2>
+                            <h3 id="achievement" class="mytext"></h3>
+                            <br>
+                        </div>
+                    </fieldset>
                 </div>
                 <div id="game-top" class="col-md-6 col-12 justify-content-center align-items-center d-flex">
                     <div id="canvases">
@@ -141,10 +148,18 @@
                     <td id="final-duration"></td>
                 </tr>
                 <tr>
-                    <th colspan="2">High score</th>
+                    <th width="50%">High score</th>
+                    <th width="50%">Cause of death</th>
                 </tr>
-                <tr>
-                    <td colspan="2" class="snaketext final-figures" id="final-max-score"></td>
+                <tr class="snaketext final-figures" >
+                    <td id="final-max-score"></td>
+                    <td id="cause"></td>
+                </tr>
+                <tr class="mytext" >
+                    <th colspan="2">Timestamp</th>
+                </tr>
+                <tr class="snakesubtext text-center"  >
+                    <td colspan="2" id="timestamp"></td>
                 </tr>
             </table>
             <button id="restart-game" type="button" class="btn btn-success m-1">Restart</button>
