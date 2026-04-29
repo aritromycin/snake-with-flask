@@ -9,3 +9,5 @@ Time,SessionID,Username,Score,Cause,Duration,TimeImmune,speduptime
 2026-04-29_17:40:19,S3,Bhavesh_Jayanthi,22,self,51,26,22
 2026-04-29_17:41:12,S3,Bhavesh_Jayanthi,6,wall,4,0,0
 2026-04-29_17:41:32,S3,Bhavesh_Jayanthi,13,wall,28,18,19
+2026-04-29_18:13:28,S4,aritromycin,7,wall,6,0,0
+2026-04-29_18:13:37,S4,aritromycin,4,wall,4,0,0
