@@ -7,13 +7,13 @@ let gridCtx = gridCanvas.getContext("2d");
 let powerCtx = powerCanvas.getContext("2d");
 let sessionID
 let restartbutton=document.getElementById("restart-game")
-//three canvases so we that don't have to clear and redraw the grid and powers every frame 
+//Three canvases so we that don't have to clear and redraw the grid and powers every frame.
 
 function initialSizing(){
     //This function is used to size the canvases initially
-    //getBoundingClientRect gets the parents sizes , allCanvases.width doesnt work as it can only set , it cant get 
+    //getBoundingClientRect gets the parent rectangle; allCanvases.width doesn't work as it can only set, not get.
     const rect = allCanvases.getBoundingClientRect();
-    //In case the rect is a rectangle we take min
+    //In case the rect is a rectangle we take min.
     const size = Math.round(Math.min(rect.width, rect.height));
     if (size === 0) return;
     [snakeCanvas, gridCanvas, powerCanvas].forEach(c => {
@@ -30,15 +30,15 @@ class power{
         this.name=name
         this.time_left=time_left
         let free=getfree()
-        //this picks a random number from range 0 to free.length, and hence picks a random free cell
+        //This picks a random number from range 0 to free.length, and hence picks a random free cell.
         let idx=free[Math.floor(Math.random()*free.length)]
-        //as coord in free are stored like 'x,y' and not [x,y] we use split
-        //X and Y are board coordinates
+        //As coords in free are stored like 'x,y' and not [x,y], we use split().
+        //X and Y are board coordinates.
         this.X=idx.split(',').map(Number)[0];
         this.Y=idx.split(',').map(Number)[1];
         this.img=Images[this.name]
     }
-    //x and y are pixel coordinates , they are functions as they should change when we resize
+    //x and y are pixel coordinates; they are functions because they should change when we resize.
     x(){
         return (this.X)*config.board.cellsize
     }
@@ -56,13 +56,13 @@ class fruitpower extends power{
         super(fruit(),time_left)
     }
     apply(state,tail){
-        //here tail is the last cell of the snake before updating hence if length is increased by 1 , we can just append tail
+        //Here, tail is the last cell of the snake before updating. Hence if length is increased by 1, we can just append tail.
         state.snake.body.push([tail[0],tail[1]])
-        //fruitstage is used to change weightages of individual fruits
+        //fruitstage is used to change weightages of individual fruits.
         if(config.fruit.Fruits.indexOf(this.name)==state.powers.fruitstage-1){
             state.powers.fruitstage+=1
         }
-        //updates the image on screen on the left side bar
+        //This updates the image on screen on the left side bar.
         document.getElementById(config.fruit.Fruits[state.powers.fruitstage-2]).src=config.imagepaths[config.fruit.Fruits[state.powers.fruitstage-2]]
     }
 }
@@ -71,13 +71,13 @@ class milkshakepower extends power{
         super("milkshake",time_left)
     }
     apply(state,tail){
-        //milkshake increases length by 2 cells
+        //Milkshake increases length by 2 cells.
         state.snake.body.push([tail[0],tail[1]])
         let free=getfree()
-        //checks if the 2nd new cell is free, if it is then just appends by direction
+        //Checks if the 2nd new cell is free. If it is, then it just appends by direction.
         if(free.includes((tail[0]-state.snake.taildirection[0])+','+(tail[1]-state.snake.taildirection[1]))){
             state.snake.body.push([tail[0]-state.snake.taildirection[0],tail[1]-state.snake.taildirection[1]])
-        }//if the 2nd new cell is not free it calls tailgen function
+        }//If the 2nd new cell is not free, it calls tailgen().
         else{
             tailgen(state,tail)
         }
@@ -93,7 +93,7 @@ class chocolatepower extends power{
             state.powers.chocolate.started=true
         }
         else{
-            //adding the duration of the previously started chocolate to the total time sped up
+            //Adding the duration of the previously started chocolate to the total time sped up.
             state.score.duration.spedup+=Math.floor((Date.now()-state.powers.chocolate.startTime)/1000)
         }
         document.getElementById("chocolate-timer").src = "/static/timers/timer-10.png"
@@ -110,7 +110,7 @@ class shawarmapower extends power{
             state.powers.shawarma.started=true
         }
         else{
-            //adding the duration of the previously started shawarma to the total time immune
+            //Adding the duration of the previously started shawarma to the total time immune.
             state.score.duration.immune+=Math.floor((Date.now()-state.powers.shawarma.startTime)/1000)
         }
         document.getElementById("shawarma-timer").src = "/static/timers/timer-10.png"
@@ -134,7 +134,7 @@ class messfoodpower extends power{
 }
 
 const config={
-    //config is a json with all the initial configuration
+    //This JSON object contains the initial configuration.
     board:{
         dimension:20,
         get cellsize(){
@@ -163,7 +163,7 @@ const config={
             messfood:messfoodpower
         },
         weights:{
-            fruit:20,
+            fruit:209002394,
             milkshake:5,
             chocolate:5,
             shawarma:2,
@@ -226,7 +226,7 @@ const config={
 
 }
 let state={
-    //state is json with the current state of the game
+    //This JSON contains the current state of the game.
     snake:{
         body:[],
         oldbody:[],
@@ -265,7 +265,7 @@ let state={
     },
     milestones:{
         get allfruits(){
-            return state.powers.fruitstage==5
+            return state.powers.fruitstage==6
         },
         get choco25(){
             return state.powers.chocolate.count==25
@@ -328,9 +328,9 @@ class achievement{
         this.message=message;
     }
     check() {
-        //checks all the conditions of the achievement
+        //Checks all the conditions of the achievement.
         for (let i of this.conds){
-            //i() because conditions are lambda functions
+            //i() because conditions are lambda functions.
             if (!i()) {
                 return false;
             }
@@ -338,7 +338,7 @@ class achievement{
         return true
     }
     display(){
-        document.getElementById("achievement").innerHTML+=this.message+'<br>'
+        document.getElementById("achievement").innerHTML+=this.message+'<br><hr><br>'
     }
 }
 fetch(`${sessionID_url}`,{
@@ -347,7 +347,7 @@ fetch(`${sessionID_url}`,{
 .then(response => response.json())
 .then(data => {
     state.score.sessionID='S'+(Number(data.sessionID)+1)
-});//fetches the prev sessionID and adds 1 for this sessionID
+});//Fetches the previous sessionID and adds 1 for this sessionID.
 function drawgrid(){
     gridCtx.clearRect(0,0,gridCanvas.width,gridCanvas.height);
     gridCtx.beginPath();
@@ -408,8 +408,8 @@ function drawgrid(){
     gridCtx.stroke();
 }
 function first(){
-    //it resets everything 
-    state.snake.body=config.snake.initialBody.map(a=>{return [...a]})//takes each element of initialbody and deep copies them
+    //Resets everything when the game is started/restarted.
+    state.snake.body=config.snake.initialBody.map(a=>{return [...a]}) //Takes each element of initialbody and deep copies them.
     state.score.score=state.snake.body.length-3
     state.score.duration={
         survived:0,
@@ -417,12 +417,12 @@ function first(){
         spedup:0
     }
     state.achievements={
-        allFruits:new achievement("allfruits",[() => state.milestones.allfruits],false,"You got all the fruits!"),
-        choco25:new achievement("25_chocolates",[() => state.milestones.choco25],false,"You got 25 chocolates!"),
-        score50:new achievement("50_score",[() => state.milestones.score50],false,"You reached score of 50!"),
-        score100:new achievement("100_score",[() => state.milestones.score100],false,"You reached score of 100!"),
-        score200:new achievement("200_score",[() => state.milestones.score200],false,"You reached score of 200!"),
-        score300:new achievement("300_score",[() => state.milestones.score300],false,"You reached score of 300!"),
+        allFruits:new achievement("allfruits",[() => state.milestones.allfruits],false,"🏆<b>FRUIT BASKET</b><br>You got all the fruits!"),
+        choco25:new achievement("25_chocolates",[() => state.milestones.choco25],false,"🏆<b>SWEET TOOTH</b><br>You got 25 chocolates!"),
+        score50:new achievement("50_score",[() => state.milestones.score50],false,"🏆<b>HALF-CENTURY</b><br>You reached 50!"),
+        score100:new achievement("100_score",[() => state.milestones.score100],false,"🏆<b>CENTURY</b><br>You reached 100!"),
+        score200:new achievement("200_score",[() => state.milestones.score200],false,"🏆<b>DOUBLE-CENTURY</b><br>You reached 200!"),
+        score300:new achievement("300_score",[() => state.milestones.score300],false,"🏆<b>TRIPLE-CENTURY</b><br>You reached 300!"),
     }
     state.score.bonus=0
     state.game.started=false
@@ -444,6 +444,7 @@ function first(){
     document.getElementById("pineapple").src="/static/miscellaneous/mystery.png"
     document.getElementById("watermelon").src="/static/miscellaneous/mystery.png"
     document.getElementById("dragonfruit").src="/static/miscellaneous/mystery.png"
+    document.getElementById("achievement").innerText="";
     state.powers.powersOnBoard=[]
     state.score.causeofdeath='alive'
     state.powers.powerdowncount=0
@@ -454,7 +455,7 @@ function first(){
     drawSnake(state,false);
 }
 function loadImages(paths,onComplete){
-    //loads images from the given paths and once all the images are loaded it calls the onComplete function
+    //Loads images from the given paths and, once all the images are loaded, calls onComplete().
     const images={}
     let nloaded=0
     for(let key in paths){
@@ -463,7 +464,7 @@ function loadImages(paths,onComplete){
         images[key].onload=()=>{
             nloaded++;
             if(nloaded==Object.keys(paths).length){
-                //checks if all the images have loaded
+                //Checks if all the images have loaded.
                 onComplete()
             }
         }
@@ -473,20 +474,20 @@ function loadImages(paths,onComplete){
 let imagesReady = false;
 let Images=loadImages(config.imagepaths,() => { imagesReady = true; })
 function fruitweights(fruitstage){
-    //gives weightage of fruits
-    //each fruit is unlocked as u get the previous fruit
-    //the next fruit in progression is possible but has lower possibility
-    return [Math.pow(fruitstage,3),Math.pow(Math.max(fruitstage-1,0),3),Math.pow(Math.max(fruitstage-2,0),3),Math.pow(Math.max(fruitstage-3,0),3),Math.pow(Math.max(fruitstage-4,0),3)]
+    //Gives weightage of fruits.
+    //Each fruit is unlocked as you obtain the previous fruit.
+    //The next fruit in progression is possible but has a lower probability of appearing.
+    return [Math.pow(fruitstage,1),Math.pow(Math.max(fruitstage-1,0),1),Math.pow(Math.max(fruitstage-2,0),1),Math.pow(Math.max(fruitstage-3,0),1),Math.pow(Math.max(fruitstage-4,0),1)]
 }
 function fruit(){
     let fw=fruitweights(state.powers.fruitstage)
     let total=fw.reduce((w1,w2)=>w1+w2,0)
-    //total is the sum of all elements in fw
+    //total is the sum of all elements in fw.
     let r=Math.random()*(total)
-    //generates a random fruit based on the weightages given by fruitstages if fruitstage is less than 5, i.e, all the fruits havent been unlocked
-    if(state.powers.fruitstage<5){
+    //Geenerates a random fruit based on the weightages given by fruitstages if fruitstage is less than 5, i.e, all the fruits havent been unlocked.
+    if(state.powers.fruitstage<=5){
         for(let wi=0;wi<fw.length;wi++){
-            //r is a random number from 0 to total if r lies in b/w 0 and fw[1] then 1st fruit is generated and so on
+            //r is a random number from 0 to total. Tf r lies in between 0 and fw[1] then 1st fruit is generated, and so on.
             if(r<fw[wi]){
                 return config.fruit.Fruits[wi]
             }
@@ -496,18 +497,18 @@ function fruit(){
         }
     }
     else{
-        // if all the fruits have been unlocked then the probability of generating each fruit is equal
+        //If all the fruits have been unlocked then the probability of generating each fruit is equal
         return config.fruit.Fruits[Math.floor(Math.random()*5)]
     }    
 }
 
 function getfree(){
-    //returns all the free cells on the board
+    //Returns all the free cells on the board.
     let free=[]
     for(let x=0;x<20;x++){
         for(let y=0;y<20;y++){
             if((state.snake.body.some(seg=>x==seg[0] && y==seg[1]))||(state.powers.powersOnBoard.some(P=>x==P.X && y==P.Y))){
-                //checks if the cell is occupied by a power or the snake
+                //Checks if the cell is occupied by a power or the snake.
                 continue
             }
             free.push(x+","+y)
@@ -516,7 +517,7 @@ function getfree(){
     return free
 }
 function outofbounds1(coord){
-    //checks if the given coord is out of bounds
+    //Checks if the given coordinate is out of bounds.
     if(coord*(19-coord)<=0){
         return true
     }
@@ -524,19 +525,19 @@ function outofbounds1(coord){
 }
 function tailgen(state,tail){
     if(outofbounds1(tail[0]-state.snake.taildirection[0])){
-        //if the x coord is out of bounds then it checks if the cell above the previous tail is free and extends there
+        //If the x coord is out of bounds then it checks if the cell above the previous tail is free and extends there.
         if(free.includes((tail[0]-1)+","+(tail[1]))){
             state.snake.body.push([tail[0]-1,tail[1]])
             return
         }
-        //if the cell above is not free it tries to extends to the cell under the previous tail
+        //If the cell above is not free it tries to extends to the cell under the previous tail.
         else if(free.includes((tail[0]+1)+","+(tail[1]))){
             state.snake.body.push([tail[0]+1,tail[1]])
             return
         }
     }
     else if(outofbounds1(tail[1]-state.snake.taildirection[1])){
-        //similarly it tries to extend left and right
+        //Similarly it tries to extend left and right.
         if(free.includes((tail[0])+","+(tail[1]+1))){
             state.snake.body.push([tail[0],tail[1]+1])
             return
@@ -546,7 +547,7 @@ function tailgen(state,tail){
             return
         }
     }
-    //if the 2nd new cell is not out of bounds but is occupied 
+    //If the 2nd new cell is not out of bounds but is occupied
     if(free.includes((tail[0]-1)+","+(tail[1]))){
         state.snake.body.push([tail[0]-1,tail[1]])
         return
@@ -563,7 +564,7 @@ function tailgen(state,tail){
         state.snake.body.push([tail[0],tail[1]-1])
         return
     }
-    //if all the cells are out of bound or occupied then adds it to the bonus score
+    //If all the cells are out of bound or occupied then adds it to the bonus score.
     state.snake.bonus++
 }
 function powers(state) {
@@ -571,7 +572,7 @@ function powers(state) {
     let free=getfree()
     numberofpowersneeded=Math.min(config.powers.maxpowersatonce-numberofpowers,free.length)
     for(let i=0;i<numberofpowersneeded;i++){
-        //generates how many ever powers are needed
+        //Generates as many powers as are needed
         let keys=Object.keys(config.powers.weights)
         let total=keys.reduce((sum,k)=>sum+config.powers.weights[k],0)
         let r=Math.random()*(total-state.powers.powerdowncount*config.powers.weights.messfood)
@@ -584,12 +585,12 @@ function powers(state) {
                 r-=config.powers.weights[k]
             }
         }
-        //similar weightage logic as fruits
+        //Similar weightage logic to fruits.
     }
     drawpowers(state);
 }
 function drawpowers(state) {
-    //draws all the powers
+    //Draws all the powers.
     for(let i=0;i<state.powers.powersOnBoard.length;i++){
         state.powers.powersOnBoard[i].make()
     }
@@ -597,12 +598,12 @@ function drawpowers(state) {
 function showscore(state) {
     document.getElementById("score").style.display='flex'
     document.getElementById("final-length").innerHTML=state.score.score
-    document.getElementById("final-max-score").innerText=state.score.maxscore
+    document.getElementById("final-max-score").innerText=Math.max(state.score.score,state.score.maxscore)
     document.getElementById("final-duration").innerText=state.score.duration.survived
     document.getElementById("timestamp").innerText=state.score.timestamp
     document.getElementById("cause").innerText=state.score.causeofdeath
     fetch(`${score_url}`,{
-        //sends the score to be written into history.txt
+        //Sends the score to be written into history.txt.
         method:"POST",
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify(state.score)
@@ -612,11 +613,11 @@ function scorecalc(state) {
     cancelAnimationFrame(alpha)
     state.score.duration.survived=document.getElementById("duration").innerText
     if(state.powers.chocolate.started){
-        //adds how much time the chocolate has been active to total time sped up if chocolate was active before death
+        //Adds how much time the chocolate has been active to total time sped up if chocolate was active before death.
         state.score.duration.spedup+=Math.floor((Date.now()-state.powers.chocolate.startTime)/1000)
     }
     if(state.powers.shawarma.started){
-        //adds how much time the shawarma has been active to total time sped up if shawarma was active before death
+        //Adds how much time the shawarma has been active to total time sped up if shawarma was active before death.
         state.score.duration.immune+=Math.floor((Date.now()-state.powers.shawarma.startTime)/1000)
     }
     document.getElementById('backdrop').style.display=''
@@ -630,7 +631,7 @@ function update(state,tail) {
     handlePowers(state,tail)
 }
 function updateSnake(state){  
-    //old things is used when we need to redraw the board upon resizing after death as we update the body to check deathcondition
+    //Old things are used when we need to redraw the board upon resizing after death as we update the body to check deathcondition.
     state.snake.oldbody=state.snake.body.map(a=>{return [...a]})
     state.snake.oldturnbuffer=[...state.snake.turnbuffer]
     state.snake.olddirection=[...state.snake.direction]
@@ -650,17 +651,17 @@ function updateSnake(state){
 function handleCollisions(state){
     head=state.snake.head
     if(state.snake.body.slice(1).some(x => x[0]==head[0] && x[1]==head[1])){
-        //checks if some part of the body is where the head is supposed to be
+        //Checks if some part of the body is where the head is supposed to be.
         state.score.causeofdeath="self"
         scorecalc(state)}
     if(head[0]<0||head[0]>=20||head[1]<0||head[1]>=20){
         if(!state.powers.shawarma.started){
-            //if shawarma isnt active and u go out of bounds
+            //If shawarma isn't active and you go out of bounds
             state.score.causeofdeath="wall"
             scorecalc(state)
         }
         else{
-            //if shawarma is actibve and u go out of bounds you come out of the other wall
+            //If shawarma is active and you go out of bounds, you come out of the opposite wall.
             if(state.snake.direction[1]==0){
                 if(state.snake.body[0][0]==20){
                     state.snake.body[0][0]=0
@@ -684,7 +685,7 @@ function handlePowers(state,tail){
     head=state.snake.head
     for(let p=state.powers.powersOnBoard.length-1;p>=0;p--){
         if(state.powers.powersOnBoard[p].X==head[0] && state.powers.powersOnBoard[p].Y==head[1]){
-            //checks if you ate a power and applies it and generates a new one
+            //Checks if you obtained a power and applies it and generates a new one.
             state.powers.powersOnBoard[p].apply(state,tail)
             state.powers.powersOnBoard[p].remove(state,tail)
             state.powers.powersOnBoard.splice(p,1)
@@ -693,7 +694,7 @@ function handlePowers(state,tail){
             continue
         }
         if(state.powers.powersOnBoard[p].time_left==0){
-            //checks whether the power has stayed on board(uneaten) for its duration
+            //Checks whether the power has stayed on board (uneaten) for its duration.
             state.powers.powersOnBoard[p].remove(state,tail)
             state.powers.powersOnBoard.splice(p,1)
             powerCtx.clearRect(0,0,powerCanvas.width,powerCanvas.height)
@@ -704,14 +705,14 @@ function handlePowers(state,tail){
 function updateTimers(state) {
     if(state.powers.shawarma.started){
         if((Date.now()-state.powers.shawarma.startTime)/1000>=config.time.immunity.duration){
-            //if the shawarma has been active for the time needed then shawarma is inactivated and the time is added to total time sped up
+            //If the shawarma has been active for the time needed then shawarma is deactivated and the time is added to total time sped up.
             state.powers.shawarma.started=false
             state.score.duration.immune+=config.time.immunity.duration
         }
     }
     if(state.powers.chocolate.started){
         if((Date.now()-state.powers.chocolate.startTime)/1000>=config.time.chocolate.duration){
-            //similar to shawarma
+            //Similar to shawarma
             state.powers.chocolate.started=false
             state.score.duration.spedup+=config.time.chocolate.duration
             state.game.fpsInterval=config.time.defaultFPSinterval
@@ -723,12 +724,12 @@ function updateUI(state){
     let chocolatetime = 0
     if (state.powers.chocolate.started && (Date.now()-state.powers.chocolate.startTime)/1000 <= config.time.chocolate.duration) {
         chocolatetime = Math.ceil(config.time.chocolate.duration-(Date.now()-state.powers.chocolate.startTime)/1000)
-        //calculates how much more time the chocolate is going to be active for
+        //Calculates how much more time the chocolate is going to be active for.
     } 
     let shawarmatime = 0
     if (state.powers.shawarma.started && (Date.now()-state.powers.shawarma.startTime)/1000 <= config.time.immunity.duration) {
         shawarmatime = Math.ceil(config.time.immunity.duration-(Date.now()-state.powers.shawarma.startTime)/1000)
-        //calculates how much more time the shawarma is going to be active for
+        //Calculates how much more time the shawarma is going to be active for.
     } 
     document.getElementById("length").innerText=state.score.score
     document.getElementById("max-score").innerText=state.score.maxscore
@@ -737,17 +738,19 @@ function updateUI(state){
     document.getElementById("shawarma-timer").src=`/static/timers/timer-${shawarmatime}.png`
     for(let key of Object.keys(state.achievements)){
         if(state.achievements[key].check() && !state.achievements[key].achieved){
-            //checks if any achievements have been achieved yet
-            //check returns true if all conditions are true
-            //the achieved shows whether it has been displayed already or notS
+            //Checks if any achievements have been achieved yet
+            //Check returns true if all conditions are true
+            //achieved shows whether it has been displayed already or not
             state.achievements[key].achieved=true
             state.achievements[key].display()
         }
     }
 }
 function relativeDir(a,b){
+    //Calculates the relative direction between two sets of coordinates a and b, and returns it as [dx,dy].
     let dx=b[0]-a[0]
     let dy=b[1]-a[1]
+    //Accounts for phasing through walls if shawarma is active.
     if(dx==19) dx=-1
     if(dx==-19) dx=1
     if(dy==19) dy=-1
@@ -755,8 +758,10 @@ function relativeDir(a,b){
     return [dx,dy]
 }
 function drawSnake(state,dead) {
+    //Draws the snake at each frame; if dead, it draws the snake at the moment *before* its death, i.e. without overlapping with itself or the wall.
     let turnbuffer,body,direction
     if(dead){
+        //The old body is defined to be drawn.
         turnbuffer=state.snake.oldturnbuffer
         body=state.snake.oldbody
         direction=state.snake.olddirection
@@ -771,30 +776,34 @@ function drawSnake(state,dead) {
         i=Number(i)
         let curr=body[i]
         if (i == 0) {
-            //draws the head
+            //Draws the head
             if(turnbuffer.length>1 && turnbuffer[0]!=turnbuffer[1]){
-                //if turnbuffer length is greater than 1 and the 0th adn 1st arent equal then it has to draw a head which is currently rotating
-                //the images are named as per the directions to remove unneccesary if else blocks
-                //the ternaries are there as the pixel by pixel size of all the images are not the same
+                //If turnbuffer length is greater than 1 and the 0th and 1st aren't equal, then it has to draw a head which is currently turning.
+                //The images are named as per the directions to remove unneccesary if-else blocks.
+                //The ternaries are there as the pixel-by-pixel size of all the images are not the same.
                 snakeCtx.drawImage(Images["head_"+turnbuffer[0]+turnbuffer[1]],dim*curr[0]-(turnbuffer[1]=="L"? dim/3:0),dim*curr[1]-(turnbuffer[1]=="U"? dim/3:0),dim+(turnbuffer[1]=="L"? dim/3:(turnbuffer[1]=="R"? dim/3:0)),dim+(turnbuffer[1]=="U"? dim/3:(turnbuffer[1]=="D"? dim/3:0)))
             }
             else {
-                //here the head is just going in one direction
+                //Here the head is just going in one direction.
                 snakeCtx.drawImage(Images["head_"+config.directions[direction[0]+','+direction[1]]],dim*curr[0],dim*curr[1],dim,dim)
             }
             
         }
         else if (i < body.length-1){ 
+            //Draws the middle segments.
+            //This gets the relative direction between a segment and the segments before and after it.
             let prev=body[i-1]
             let next=body[i+1]
             let prevdir=relativeDir(curr,prev)
             let nextdir=relativeDir(curr,next)
+            //Not turning.
             if(prevdir[0] == 0 && nextdir[0]==0){
                 snakeCtx.drawImage(Images.body_ver,dim*curr[0],dim*curr[1],dim,dim);
             }
             else if(prevdir[1]==0 && nextdir[1]==0){
                 snakeCtx.drawImage(Images.body_hor,dim*curr[0],dim*curr[1],dim,dim);
             }
+            //Turning.
             else if((prevdir[0]==-1 && prevdir[1]==0 && nextdir[0]==0 && nextdir[1]==-1)||(prevdir[1]==-1 && prevdir[0]==0 && nextdir[1]==0 && nextdir[0]==-1)){
                 snakeCtx.drawImage(Images.corner_DL_RU,dim*curr[0],dim*curr[1],dim,dim);
             }
@@ -845,6 +854,7 @@ function drawSnake(state,dead) {
             // }
         }
         else {
+            //Draws the tail.
             let prev=body[i-1]
             if (((curr[1] < prev[1] && !(curr[1] == 0 && prev[1] == 19)) || (curr[1]==19 && prev[1] == 0))) {
                 snakeCtx.drawImage(Images.tail_D,dim*curr[0],dim*curr[1],dim,dim);
@@ -866,13 +876,16 @@ function drawSnake(state,dead) {
     }
 }
 function animate() {
+    //The main animation function.
     alpha=window.requestAnimationFrame(animate);
     now = Date.now();
     elapsed = now - then;
     updateUI(state)
     snakeCtx.clearRect(0,0,snakeCanvas.width,snakeCanvas.height)
+    //The snake is drawn at every default 60FPS frame, to account for mid-frame turning.
     drawSnake(state,false);
     if (elapsed > state.game.fpsInterval) {
+        //Movement/cell updation occurs only at an FPS defined by fpsInterval (either default or chocolate-induced).
         then = now - elapsed%state.game.fpsInterval;
         
         for(i=0;i<state.powers.powersOnBoard.length;i++){
@@ -885,33 +898,41 @@ function animate() {
 
 
 function startanimate() {
+    //This is called to start the animation when up/W, right/D or left/A are pressed at the beginning of a game. 
     state.score.timestamp=new Date(Date.now()).toISOString().replace('T','_').slice(0,19)
     state.score.username = document.getElementById("username").value;
     state.game.fpsInterval =config.time.defaultFPSinterval;
     then = Date.now();
     state.game.startTime = then;
     animate();
+    //The initial powers are made.
     powers(state);
     for(let i=0;i<state.powers.powersOnBoard.length;i++){
         state.powers.powersOnBoard[i].make()
     }
 }
 function turnbufferupdate(s) {
+    //This updates the turnbuffer, which controls the directional movements of the snake.
     if (document.getElementById('game').style.display == 'none' || document.getElementById('rules-modal').style.display == 'block') {
+        //Before the game is displayed, nothing happens.
         return;
     }
     if (!state.game.started && s!='D') {
+        //If the game is displayed and hasn't started, pressing directional keys other than down will cause it to start.
         state.game.started = true;
         state.snake.turnbuffer.push(s);
+        //reversedirections does not mean literally the reverse direction; it just has the key-value pairs reversed from the directions dictionary.
         state.snake.nextcoords.push(config.reversedirections[s]);
         startanimate();
     }
     if(state.snake.turnbuffer[state.snake.turnbuffer.length-1]!=opposite(s) && state.snake.turnbuffer[state.snake.turnbuffer.length-1]!=s){
+        //A direction is only appended to turnbuffer if the last direction in turnbuffer is not the inputted one (i.e. no repeats) or its opposite.
         state.snake.turnbuffer.push(s);
         state.snake.nextcoords.push(config.reversedirections[s]);
     }
 }
 function opposite(s) {
+    //Returns the opposite to the direction taken as a parameter.
     if (s=="U") {
         return "D";
     }
@@ -926,6 +947,7 @@ function opposite(s) {
     }
 }
 document.addEventListener('keydown',(event)=> {
+    //The event listener that converts arrow-button presses into gameplay through turnbuffer.
     switch(event.key) {
         case 'w':
         case 'ArrowUp':
@@ -947,6 +969,7 @@ document.addEventListener('keydown',(event)=> {
 })
 
 window.addEventListener('resize',(event)=>{
+    //The event listener that changes canvas sizes dynamically when the window is resized during gameplay.
     const rect = allCanvases.getBoundingClientRect();
     const size = Math.round(Math.min(rect.width, rect.height));
     if (size === 0) return;
@@ -979,6 +1002,7 @@ window.addEventListener('resize',(event)=>{
 })
 
 restartbutton.addEventListener('click',()=> {
+    //The restart button both updates the high score and resets the game.
     state.score.maxscore=Math.max(state.score.maxscore,state.score.score)
     first()
     document.getElementById('backdrop').style.display='none'
