@@ -24,7 +24,7 @@ do
             if [[ $n1 == "1" ]]; then
                 echo -n "Please enter username: "
                 read username
-                awk -F, -v user="$username" 'BEGIN{n=0} NR>=2 && $3==user {n=n+1; print $1 " SCORE: " $4} END{if(n==0){print "This user does not exist!"}}' ./text_files/history.txt | tail -n 5
+                awk -F, -v user="$username" 'BEGIN{n=0} NR>=2 && $3==user {n=n+1; print $1 " SCORE: " $4 " Cause of death: " $5} END{if(n==0){print "This user does not exist!"}}' ./text_files/history.txt | less
             elif [[ $n1 == "2" ]]; then
                 echo -n "Please enter username: "
                 read username
