@@ -12,12 +12,18 @@ let feedback = document.getElementById("feedback-message");
 function usernameCheck(){
     // what happens when user clicks the "Continue" button next to the username field
     let username = document.getElementById("username").value;
-    document.getElementById("username").readOnly = true;
+    
     if (!username) {
         // username field is left empty; in that case we don't proceed to the fetch API portion
         feedback.innerHTML = "<p style='color:red;'>Please enter a username to continue.</p>";
         return;
     }
+    else if (username.indexOf(',')>=0){
+        document.getElementById("username").value = "";
+        feedback.innerHTML = "<p style='color:red;'>Username cannot contain a comma (,). </p>";
+        return;
+    }
+    document.getElementById("username").readOnly = true;
     fetch(`${username_check_url}`,{
         method:"POST",
         headers:{'Content-Type':'application/json'},
@@ -43,6 +49,11 @@ function passwordCheck(){
     let password = document.getElementById("password").value;
     if (!password) {
         feedback2.innerHTML = "<p style='color:red;'>Please enter a password to continue.</p>";
+        return;
+    }
+    else if (password.indexOf(',')>=0){
+        document.getElementById("password").value = "";
+        feedback2.innerHTML = "<p style='color:red;'>Password cannot contain a comma (,). </p>";
         return;
     }
     fetch(`${password_check_url}`,{
